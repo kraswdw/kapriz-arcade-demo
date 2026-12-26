@@ -1,0 +1,3259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Каприз · Небесная аркада (демо)</title>
+<style>
+  :root{
+    --bg:#fff6fa; --panel:#ffffff; --ink:#474a51; --ink2:#7b7e88; --line:#f0d9e5;
+    --rose:#dd89ab; --roseDeep:#b85f86; --gold:#e7a55a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  body{min-height:100vh;display:flex;justify-content:center;padding:12px 10px 24px;}
+  .app{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;}
+  .brand{display:flex;align-items:baseline;justify-content:space-between;padding:2px 4px;}
+  .brand .logo{font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-size:30px;color:var(--roseDeep);line-height:1}
+  .brand .sub{font-size:12px;color:var(--ink2);letter-spacing:.04em}
+  .bank{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px;}
+  .bankTop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .bankTop .lbl{font-size:13px;color:var(--ink2)}
+  .bankTop .val{font-size:22px;font-weight:700;color:var(--roseDeep);font-variant-numeric:tabular-nums}
+  .track{position:relative;height:10px;border-radius:999px;background:#f6e6ef;margin:10px 0 18px;overflow:visible}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#f2b6cf,var(--rose),var(--gold));transition:width .5s ease}
+  .track .tick{position:absolute;top:-3px;width:2px;height:16px;background:#fff;border-left:1px solid #e3b9cc}
+  .track .tl{position:absolute;top:16px;transform:translateX(-50%);font-size:10px;color:var(--ink2);white-space:nowrap}
+  .next{font-size:12px;color:var(--ink2);margin-top:4px}
+  .promo{display:none;margin-top:8px;padding:8px 10px;border-radius:12px;background:#fff4e6;border:1px dashed var(--gold);font-size:13px}
+  .promo b{font-family:ui-monospace,Menlo,Consolas,monospace;color:#9a6420}
+  .tabs{display:flex;gap:6px;background:#f8e8f0;border-radius:999px;padding:4px}
+  .tabs button{flex:1;border:0;background:transparent;color:var(--ink);font-size:14px;font-weight:600;padding:9px 6px;border-radius:999px;cursor:pointer}
+  .tabs button.on{background:#fff;color:var(--roseDeep);box-shadow:0 1px 4px rgba(184,95,134,.18)}
+  .stage{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 8px 28px rgba(184,95,134,.18);background:#fce4ef}
+  canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  .bar{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .bar .stat{font-size:13px;color:var(--ink2)}
+  .bar .stat b{color:var(--ink)}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn.primary{background:var(--rose);border-color:var(--rose);color:#fff}
+  .hint{font-size:12px;color:var(--ink2);text-align:center;line-height:1.45;padding:0 6px}
+  .rewards{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+  .rewards h3{margin:0 0 6px;font-size:14px}
+  .rewards ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .rewards li{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding:4px 6px;border-radius:8px}
+  .rewards li.got{background:#fdf0f6;color:var(--ink);font-weight:600}
+  .rewards li span:first-child{font-variant-numeric:tabular-nums}
+  .note{font-size:11px;color:var(--ink2);text-align:center}
+  .hidden{display:none!important}
+  .logoBtn{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+  .logoBtn .logo{font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-size:30px;color:var(--roseDeep)}
+  .logoBtn .ps{font-size:8px;letter-spacing:.32em;color:#474a51;margin-top:2px;padding-left:4px}
+  .splash{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);
+    background:linear-gradient(180deg,#fce4ef 0%,#f5d0e6 55%,#e7d4f5 100%);padding:26px 18px 24px;text-align:center;
+    box-shadow:0 8px 28px rgba(184,95,134,.16)}
+  .splash .bigLogo{font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-size:58px;color:var(--roseDeep);line-height:1}
+  .splash .ps{font-size:11px;letter-spacing:.42em;color:#474a51;margin-top:4px}
+  .splash h1{font-size:20px;line-height:1.35;margin:16px 0 6px;color:#6d3a55;font-weight:700}
+  .splash p{font-size:14px;line-height:1.5;margin:0 0 14px;color:#6b5a66}
+  .hero{position:relative;height:230px;border-radius:20px;overflow:hidden;margin:6px 0 18px;
+    background:linear-gradient(180deg,#ffeaf3,#f6d9ee 60%,#eadcf8);border:1px dashed rgba(221,137,171,.6)}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero .cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;color:#8e3f63;
+    background:rgba(255,255,255,.75);padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .playBtn{border:0;border-radius:999px;padding:15px 54px;font-size:19px;font-weight:700;color:#fff;cursor:pointer;
+    background:linear-gradient(90deg,#e79ab8,#dd89ab 60%,#e7a55a);box-shadow:0 8px 20px rgba(184,95,134,.32);font-family:inherit}
+  .playBtn:active{transform:scale(.98)}
+  .menuTitle{font-size:18px;font-weight:700;text-align:center;color:#6d3a55;margin:4px 0 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{border:1px solid var(--line);background:#fff;border-radius:18px;padding:10px;cursor:pointer;text-align:left;
+    display:flex;flex-direction:column;gap:6px;font-family:inherit;color:var(--ink);box-shadow:0 3px 12px rgba(184,95,134,.10)}
+  .card:active{transform:scale(.98)}
+  .card canvas{border-radius:12px;pointer-events:none}
+  .card .t{font-size:14px;font-weight:700;color:#8e3f63}
+  .card .d{font-size:11.5px;line-height:1.35;color:var(--ink2)}
+  .card.locked{cursor:default;background:#fbf6f8;box-shadow:none}
+  .card.locked .t{color:#9a8f98}
+  .gameTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .backBtn{border:1px solid var(--line);background:#fff;color:var(--roseDeep);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .gameName{font-size:15px;font-weight:700;color:#8e3f63}
+  .endRow{display:none;gap:8px;justify-content:center}
+  .endRow.show{display:flex}
+  .card .mood{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#e8f6ec;color:#2f7d4f}
+  .card .mood.bad{background:#fbe9ee;color:#a23b62}
+  .tamaPanel{display:none;flex-direction:column;gap:8px}
+  .tamaPanel.show{display:flex}
+  .tamaGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tamaGrid .btn{padding:11px 8px;font-size:14px;border-radius:14px}
+  .tamaRow{display:flex;gap:8px}
+  .tamaRow .btn{flex:1;padding:11px 8px;font-size:13.5px;border-radius:14px}
+  .btn.gold{background:linear-gradient(90deg,#e7a55a,#f2c35b);border-color:#e7a55a;color:#fff}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.demo{font-size:12px;color:var(--ink2);background:#fbf6f8;border-style:dashed}
+  .tamaNote{font-size:12px;color:var(--ink2);text-align:center;line-height:1.4}
+
+  /* ===== Адаптив: телефон — во всю ширину, ПК (>=768px) — широкий блок ===== */
+  .splashLeft{display:flex;flex-direction:column;align-items:center}
+  .splashRewards{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin:0 0 16px}
+  .splashRewards div{background:rgba(255,255,255,.72);border:1px solid rgba(221,137,171,.35);border-radius:12px;padding:6px 8px;font-size:11.5px;color:#6d3a55;line-height:1.3}
+  .splashRewards b{display:block;color:#b85f86;font-size:13px}
+  .menuQr{display:none}
+  .playWrap{display:contents}
+  .sidePanel{display:none}
+  @media (max-width:767px){
+    body{padding:0 0 10px}
+    .app{max-width:none;gap:8px}
+    .splash{border-radius:0;border-left:0;border-right:0;padding:20px 14px 20px}
+    .brand,.bank{margin-left:8px;margin-right:8px}
+    #menuScreen{padding:0 8px}
+    .gameTop,.bar,.endRow,.tamaPanel,.hint,#rewardsBox{margin-left:8px;margin-right:8px}
+    .stage{border-radius:0}
+    .note{padding:0 8px}
+  }
+  @media (min-width:768px){
+    body{padding:18px 16px 22px}
+    .app{max-width:1120px;gap:14px}
+    .splash{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch;text-align:left;padding:36px 36px}
+    .splashLeft{align-items:flex-start;justify-content:center}
+    .splash .bigLogo{font-size:76px}
+    .splash h1{font-size:30px;margin-top:18px}
+    .splash h1 br,.splash p br{display:none}
+  .splash h1 br::after,.splash p br::after{content:" "}
+    .splash p{font-size:16px;max-width:460px}
+    .splashRewards{max-width:480px;gap:8px}
+    .splashRewards div{font-size:13px;padding:8px 12px}
+    .hero{margin:0;height:auto;min-height:420px;align-self:stretch}
+    .splash .hero{position:relative}
+    .splash .hero canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+    .hero canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .menuTop{display:flex;align-items:center;gap:18px}
+    .menuTop .brand{flex:none;align-items:center;gap:14px}
+    .menuTop .bank{flex:1}
+    .menuQr{display:inline-flex;flex:none;align-items:center;gap:6px;border:1px solid var(--rose);background:#fff;color:var(--roseDeep);border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+    .grid{grid-template-columns:repeat(4,1fr);gap:14px}
+    .card{padding:12px}
+    .card .t{font-size:16px}
+    .card .d{font-size:12.5px}
+    .rewards ul{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .rewards li{flex-direction:column;gap:2px}
+    body.inGame .menuTop, body.onSplash .menuTop{display:none!important}
+    body.inGame .sidePanel .rewards ul{grid-template-columns:1fr}
+    body.inGame .sidePanel .rewards li{flex-direction:row}
+    body.inGame .playWrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+    .playWrap .stage{grid-column:1}
+    body.inGame .sidePanel{grid-column:2;display:flex;flex-direction:column;gap:12px}
+    body:not(.inGame) #playWrap{display:none}
+    .sideCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+    .sideCard h3{margin:0 0 8px;font-size:14px;color:#6d3a55}
+    .sideSwitch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .sideSwitch button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font-size:13px;font-weight:700;color:#8e3f63;cursor:pointer;font-family:inherit}
+    .sideSwitch button.on{background:linear-gradient(90deg,#f6d3e2,#fbe3ee);border-color:var(--rose)}
+    .sideMood{font-size:13px;color:var(--ink);margin-bottom:8px}
+    .sideMood b{color:#2f7d4f}
+    .sideMood b.bad{color:#a23b62}
+    .sidePanel .btn{width:100%}
+    .sideHint{font-size:12.5px;color:var(--ink2);line-height:1.45}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== Заставка ===== -->
+  <section class="splash" id="splashScreen">
+    <div class="splashLeft">
+    <div class="bigLogo">Каприз</div>
+    <div class="ps">PROF SKIN</div>
+    <h1>Играй в мини-игры, копи капризики <br>и получай бонусы!</h1>
+    <p>Обменивай капризики на скидки и подарки <br>и знакомься с любимыми средствами «Каприз».</p>
+    <div class="splashRewards" aria-label="Награды">
+      <div><b>300</b>Саше в подарок</div>
+      <div><b>700</b>Бесплатная доставка / −5%</div>
+      <div><b>1 500</b>Скидка 10% или диффузор</div>
+      <div><b>3 000</b>Скидка 15% / бонусы на карту</div>
+    </div>
+    <button class="playBtn" id="playBtn" type="button">Играть</button>
+    </div>
+    <div class="hero" id="heroBox">
+      <canvas id="heroCanvas" width="400" height="230" aria-hidden="true"></canvas>
+      <div class="cap" id="heroCap">Здесь будет ваша картинка: девушка, облака, флаконы</div>
+    </div>
+  </section>
+
+  <!-- ===== Копилка (меню и игры) ===== -->
+  <div class="menuTop" id="menuTop">
+  <div class="brand hidden" id="brandBar">
+    <button class="logoBtn" id="logoBtn" type="button" title="На заставку"><span class="logo">Каприз</span><span class="ps">PROF SKIN</span></button>
+    <div class="sub">Небесная аркада · демо</div>
+  </div>
+
+  <div class="bank hidden" id="bankBox">
+    <div class="bankTop"><span class="lbl">Копилка «капризиков»</span><span class="val" id="bankVal">0</span></div>
+    <div class="track" id="track"><div class="fill" id="bankFill"></div></div>
+    <div class="next" id="bankNext"></div>
+    <div class="promo" id="promo"></div>
+  </div>
+  <button class="menuQr" id="menuQr" type="button">QR-код скидки</button>
+  </div>
+
+  <!-- ===== Меню выбора игры ===== -->
+  <section class="hidden" id="menuScreen" style="display:flex;flex-direction:column;gap:10px">
+    <div class="menuTitle">Выберите игру</div>
+    <div class="grid">
+      <button class="card" id="cardBubbles" type="button"><canvas width="300" height="170" data-thumb="bubbles"></canvas><span class="t">Облачные пузырьки</span><span class="d">Лопай пузырьки, отправляй флаконы в подарок</span></button>
+      <button class="card" id="cardPinball" type="button"><canvas width="300" height="170" data-thumb="pinball"></canvas><span class="t">Небесный пинбол</span><span class="d">Открепляй флаконы с облаков</span></button>
+      <button class="card" id="cardSki" type="button"><canvas width="300" height="170" data-thumb="ski"></canvas><span class="t">Лыжный спуск</span><span class="d">Мчись с горы на лыжах, прыгай с трамплинов!</span></button>
+      <button class="card" id="cardTama" type="button"><canvas width="300" height="170" data-thumb="tama"></canvas><span class="t">Тамагочи Капризик</span><span class="d">Ухаживай за питомцем, чтобы скидка не сгорела</span><span class="mood" id="tamaBadge">Радость 80%</span></button>
+    </div>
+  </section>
+
+  <!-- ===== Игра ===== -->
+  <div class="gameTop hidden" id="gameTop">
+    <button class="backBtn" id="backBtn" type="button">← Игры</button>
+    <div class="gameName" id="gameName"></div>
+    <button class="btn" id="restartBtn" type="button">Заново</button>
+  </div>
+
+  <div class="playWrap" id="playWrap">
+  <div class="stage hidden" id="stage"><canvas id="game" width="360" height="560" aria-label="Игровое поле"></canvas></div>
+  <aside class="sidePanel" id="sidePanel">
+    <div class="sideSlot" id="sideBankSlot"></div>
+    <div class="sideCard">
+      <h3>Сменить игру</h3>
+      <div class="sideSwitch">
+        <button type="button" data-go="bubbles">Пузырьки</button>
+        <button type="button" data-go="pinball">Пинбол</button>
+        <button type="button" data-go="ski">Лыжный спуск</button>
+        <button type="button" data-go="tama">Тамагочи</button>
+      </div>
+    </div>
+    <div class="sideCard">
+      <h3>Питомец Капризик</h3>
+      <div class="sideMood" id="sideMood"></div>
+      <button class="btn gold" id="sideQr" type="button">Показать QR-код скидки</button>
+    </div>
+    <div class="sideCard"><h3>Управление</h3><div class="sideHint" id="sideHint"></div></div>
+    <div class="sideSlot" id="sideRewardsSlot"></div>
+  </aside>
+  </div>
+
+  <div class="bar hidden" id="statBar">
+    <div class="stat" id="roundStat"></div>
+  </div>
+  <div class="endRow" id="skiEnd">
+    <button class="btn primary" id="skiAgain" type="button">Ещё спуск</button>
+    <button class="backBtn" id="skiMenu" type="button">← Игры</button>
+  </div>
+  <div class="tamaPanel" id="tamaPanel">
+    <div class="tamaGrid">
+      <button class="btn" id="tamaBath" type="button">🫧 Искупать</button>
+      <button class="btn" id="tamaFeed" type="button">🍪 Покормить</button>
+      <button class="btn" id="tamaBrush" type="button">✨ Причесать</button>
+      <button class="btn" id="tamaOutfit" type="button">🎀 Сменить образ</button>
+    </div>
+    <div class="tamaRow">
+      <button class="btn gold" id="tamaQr" type="button">Показать QR-код скидки</button>
+    </div>
+    <div class="tamaNote" id="tamaNote"></div>
+    <div class="tamaRow">
+      <button class="btn demo" id="tamaDay" type="button">Демо: прошёл день (−30%)</button>
+      <button class="backBtn" id="tamaMenu" type="button">← Игры</button>
+    </div>
+  </div>
+  <div class="hint hidden" id="hint"></div>
+
+  <div class="rewards hidden" id="rewardsBox">
+    <h3>Награды за капризики</h3>
+    <ul id="rewardList"></ul>
+  </div>
+  <div class="note">Демо-прототип: промокоды показаны только для примера и не действуют в магазине.</div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   SPRITES — слоты под свои картинки (PNG/WebP с прозрачным фоном).
+   Пока значение null — рисуется аккуратная векторная заглушка.
+   Чтобы подставить свою иконку, укажите путь или data:URL, например:
+     irle_spray: "icons/irle_spray.webp",
+   Рекомендуемый размер: ~160×220 px, предмет по центру, прозрачный фон.
+   bg_clouds — необязательная картинка облаков переднего плана (360×140).
+   ===================================================================== */
+const SPRITES = {
+  irle_spray: null,
+  icon_serum: null,
+  ollin_mask: null,
+  peregi_diffuser: null,
+  bouticle_box: null,
+  bg_clouds: null,
+  splash_hero: null,   // картинка для заставки (девушка, облака, флаконы), ~720×520
+  ski_bottle: null,    // флакон на лыжах, вид сзади, ~240×300
+  tamagotchi_pet: null, // питомец «Капризик» для тамагочи, ~400×400
+};
+
+/* Каталог предметов: id, слот спрайта, название, цветовая группа, прочность в пинболе, множитель */
+const ITEMS = [
+  { id: "irle_spray",      name: "Спрей IRLE 15-в-1",   short: "IRLE",     group: "rose",  hits: 1, mult: 1 },
+  { id: "icon_serum",      name: "Сыворотка ICON SKIN", short: "ICON",     group: "lilac", hits: 1, mult: 1 },
+  { id: "ollin_mask",      name: "Маска OLLIN",         short: "OLLIN",    group: "mint",  hits: 1, mult: 1 },
+  { id: "peregi_diffuser", name: "Аромадиффузор PEREGI", short: "PEREGI",  group: "peach", hits: 2, mult: 2 },
+  { id: "bouticle_box",    name: "Премиум-бокс Bouticle", short: "Bouticle", group: "gold", hits: 3, mult: 3 },
+];
+const ITEM_BY_ID = {};
+ITEMS.forEach(function (it) { ITEM_BY_ID[it.id] = it; });
+
+/* Пастельные оттенки групп */
+const GROUPS = {
+  rose:  { base: "#f4a6c4", light: "#ffd9e8", deep: "#d9789f", ink: "#8e3f63" },
+  lilac: { base: "#c3a8ea", light: "#e6dbfa", deep: "#9a7bd0", ink: "#5b3f8f" },
+  mint:  { base: "#9fd8c8", light: "#d8f3ea", deep: "#62b39f", ink: "#2f6f60" },
+  peach: { base: "#f6bf8f", light: "#ffe4cc", deep: "#e09a5e", ink: "#8a5226" },
+  gold:  { base: "#efc56f", light: "#fbe9bd", deep: "#d4a23f", ink: "#7d5a14" },
+};
+
+const REWARDS = [
+  { at: 300,  text: "Саше в подарок",                 code: "KAPRIZ-DEMO-SACHET" },
+  { at: 700,  text: "Бесплатная доставка / −5%",      code: "KAPRIZ-DEMO-5" },
+  { at: 1500, text: "Скидка 10% или диффузор",        code: "KAPRIZ-DEMO-10" },
+  { at: 3000, text: "Скидка 15% / бонусы на карту",   code: "KAPRIZ-DEMO-15" },
+];
+
+let W = 360;
+const H = 560;
+
+/* ---------- загрузка спрайтов (если заданы) ---------- */
+const spriteImages = {};
+Object.keys(SPRITES).forEach(function (k) {
+  const src = SPRITES[k];
+  if (!src) return;
+  const img = new Image();
+  img.src = src;
+  spriteImages[k] = img;
+});
+function spriteReady(key) {
+  const img = spriteImages[key];
+  return !!(img && img.complete && img.naturalWidth > 0);
+}
+
+/* =====================================================================
+   ОТРИСОВКА ПРЕДМЕТОВ
+   drawItem(ctx, itemId, x, y, size) — рисует предмет с центром в (x, y),
+   size — высота предмета в логических пикселях.
+   Чтобы заменить заглушку на свою картинку, достаточно заполнить SPRITES.
+   ===================================================================== */
+function drawItem(ctx, itemId, x, y, size, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (alpha !== undefined) ctx.globalAlpha *= alpha;
+  if (spriteReady(itemId)) {
+    const img = spriteImages[itemId];
+    const k = size / img.naturalHeight;
+    const w = img.naturalWidth * k;
+    ctx.drawImage(img, -w / 2, -size / 2, w, size);
+  } else {
+    const s = size / 40; // заглушки нарисованы в системе координат высотой 40
+    ctx.scale(s, s);
+    if (itemId === "irle_spray") drawIrleSpray(ctx);
+    else if (itemId === "icon_serum") drawIconSerum(ctx);
+    else if (itemId === "ollin_mask") drawOllinMask(ctx);
+    else if (itemId === "peregi_diffuser") drawPeregiDiffuser(ctx);
+    else drawBouticleBox(ctx);
+  }
+  ctx.restore();
+}
+
+function rr(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+function vgrad(ctx, x0, x1, a, b, c) {
+  const g = ctx.createLinearGradient(x0, 0, x1, 0);
+  g.addColorStop(0, a); g.addColorStop(0.45, b); g.addColorStop(1, c);
+  return g;
+}
+function gloss(ctx, x, y, w, h, r) {
+  ctx.save();
+  ctx.globalAlpha *= 0.55;
+  ctx.fillStyle = "#ffffff";
+  rr(ctx, x, y, w, h, r);
+  ctx.fill();
+  ctx.restore();
+}
+function tinyLabel(ctx, text, x, y, color, px) {
+  ctx.fillStyle = color;
+  ctx.font = "700 " + px + "px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y);
+}
+
+/* 1. Спрей IRLE 15-в-1 — высокий розовый флакон с помпой */
+function drawIrleSpray(ctx) {
+  // трубка помпы
+  ctx.fillStyle = "#f7f1f4";
+  rr(ctx, -1.6, -19.5, 3.2, 4, 1); ctx.fill();
+  // головка помпы
+  ctx.fillStyle = vgrad(ctx, -5, 6, "#ffffff", "#fbf4f7", "#e9dbe2");
+  rr(ctx, -4.5, -17.5, 9, 5.5, 1.6); ctx.fill();
+  ctx.fillStyle = "#e7d3dc";
+  rr(ctx, 3.2, -16.6, 3.2, 1.8, 0.8); ctx.fill();
+  // горлышко
+  ctx.fillStyle = "#f3e6ec";
+  ctx.fillRect(-3, -12.5, 6, 2.5);
+  // корпус
+  ctx.fillStyle = vgrad(ctx, -7, 7, "#f9c3d8", "#f4a3c2", "#d97aa1");
+  rr(ctx, -7, -10.5, 14, 30, 3.2); ctx.fill();
+  ctx.strokeStyle = "rgba(160,70,110,.35)"; ctx.lineWidth = 0.6; ctx.stroke();
+  // этикетка
+  ctx.fillStyle = "rgba(255,255,255,.92)";
+  rr(ctx, -5.6, -3.5, 11.2, 15, 1.6); ctx.fill();
+  tinyLabel(ctx, "IRLE", 0, 1.2, "#b85f86", 4.2);
+  ctx.fillStyle = "#d9789f";
+  ctx.fillRect(-3.6, 4.2, 7.2, 0.7);
+  tinyLabel(ctx, "15в1", 0, 7.6, "#8e3f63", 3.6);
+  gloss(ctx, -5.4, -8.5, 1.6, 26, 0.8);
+}
+
+/* 2. Сыворотка ICON SKIN — сиреневый стеклянный флакон с пипеткой */
+function drawIconSerum(ctx) {
+  // резиновая груша
+  ctx.fillStyle = vgrad(ctx, -3, 3, "#6d5a86", "#4d3f63", "#3a2f4c");
+  rr(ctx, -3, -20, 6, 7, 2.6); ctx.fill();
+  // крышка
+  ctx.fillStyle = vgrad(ctx, -4.5, 4.5, "#ffffff", "#efe8f6", "#cfc2e0");
+  rr(ctx, -4.5, -13.6, 9, 5, 1.2); ctx.fill();
+  // стекло
+  ctx.fillStyle = vgrad(ctx, -7.5, 7.5, "#dccdf6", "#c3a8ea", "#9d80d4");
+  rr(ctx, -7.5, -9, 15, 28.5, 3.5); ctx.fill();
+  ctx.strokeStyle = "rgba(90,60,140,.35)"; ctx.lineWidth = 0.6; ctx.stroke();
+  // пипетка внутри
+  ctx.save(); ctx.globalAlpha *= 0.45; ctx.fillStyle = "#ffffff";
+  ctx.fillRect(-0.6, -8, 1.2, 18); ctx.restore();
+  // этикетка
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  rr(ctx, -6, -1, 12, 12.5, 1.4); ctx.fill();
+  tinyLabel(ctx, "ICON", 0, 3.2, "#5b3f8f", 3.8);
+  tinyLabel(ctx, "SKIN", 0, 7.6, "#7a5fb0", 3.4);
+  gloss(ctx, -5.8, -7, 1.6, 24, 0.8);
+}
+
+/* 3. Маска OLLIN — широкая мятная банка с серебряной крышкой */
+function drawOllinMask(ctx) {
+  // крышка
+  ctx.fillStyle = vgrad(ctx, -13, 13, "#f4f6f8", "#d5dbe1", "#aeb7c0");
+  rr(ctx, -13, -12, 26, 7.5, 2.2); ctx.fill();
+  ctx.strokeStyle = "rgba(90,100,110,.35)"; ctx.lineWidth = 0.6; ctx.stroke();
+  ctx.save(); ctx.globalAlpha *= 0.7; ctx.fillStyle = "#ffffff";
+  ctx.fillRect(-11, -10.8, 22, 1.1); ctx.restore();
+  // корпус
+  ctx.fillStyle = vgrad(ctx, -12.5, 12.5, "#c9efe3", "#9fd8c8", "#62b39f");
+  rr(ctx, -12.5, -5, 25, 22, 3.5); ctx.fill();
+  ctx.strokeStyle = "rgba(40,110,95,.35)"; ctx.lineWidth = 0.6; ctx.stroke();
+  // этикетка
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  rr(ctx, -9.5, 0.5, 19, 11, 1.6); ctx.fill();
+  tinyLabel(ctx, "OLLIN", 0, 4.6, "#2f6f60", 4.6);
+  tinyLabel(ctx, "маска", 0, 8.8, "#4d9484", 3.2);
+  gloss(ctx, -10.4, -3, 1.8, 17, 0.9);
+}
+
+/* 4. Аромадиффузор PEREGI — персиковый флакон с палочками */
+function drawPeregiDiffuser(ctx) {
+  const reeds = [[-7, -20], [-3.5, -21], [0, -21.5], [3.5, -21], [7, -20]];
+  ctx.strokeStyle = "#3a2c2a"; ctx.lineWidth = 1.1; ctx.lineCap = "round";
+  reeds.forEach(function (p) {
+    ctx.beginPath(); ctx.moveTo(p[0] * 0.25, -8); ctx.lineTo(p[0], p[1]); ctx.stroke();
+  });
+  // медное горлышко
+  ctx.fillStyle = vgrad(ctx, -4.5, 4.5, "#f6c79a", "#d99a62", "#b5753f");
+  rr(ctx, -4.5, -10.5, 9, 5, 1.2); ctx.fill();
+  // стекло
+  ctx.fillStyle = vgrad(ctx, -9, 9, "#ffd9b8", "#f6bf8f", "#e09a5e");
+  rr(ctx, -9, -6, 18, 25.5, 3.2); ctx.fill();
+  ctx.strokeStyle = "rgba(140,80,35,.35)"; ctx.lineWidth = 0.6; ctx.stroke();
+  // этикетка
+  ctx.fillStyle = "rgba(255,255,255,.88)";
+  rr(ctx, -7, 1, 14, 11, 1.4); ctx.fill();
+  tinyLabel(ctx, "PEREGI", 0, 5, "#8a5226", 3.8);
+  tinyLabel(ctx, "аромат", 0, 9, "#b5753f", 3);
+  gloss(ctx, -7.2, -4, 1.6, 21, 0.8);
+}
+
+/* 5. Премиум-бокс Bouticle — подарочная коробка с золотой лентой */
+function drawBouticleBox(ctx) {
+  // бант
+  ctx.fillStyle = "#e7a55a";
+  ctx.beginPath(); ctx.ellipse(-4, -12.5, 4.2, 2.8, -0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(4, -12.5, 4.2, 2.8, 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f6d38f";
+  ctx.beginPath(); ctx.arc(0, -11.8, 1.8, 0, Math.PI * 2); ctx.fill();
+  // крышка
+  ctx.fillStyle = vgrad(ctx, -14, 14, "#fff3d6", "#f3d38e", "#d9ab55");
+  rr(ctx, -14, -10.5, 28, 6.5, 1.6); ctx.fill();
+  // коробка
+  ctx.fillStyle = vgrad(ctx, -12.5, 12.5, "#fbe6b8", "#efc56f", "#cf9c3c");
+  rr(ctx, -12.5, -4.2, 25, 22.5, 1.8); ctx.fill();
+  ctx.strokeStyle = "rgba(140,100,25,.4)"; ctx.lineWidth = 0.6; ctx.stroke();
+  // лента
+  ctx.fillStyle = "#fff8ea";
+  ctx.fillRect(-2.2, -10.5, 4.4, 28.8);
+  ctx.fillStyle = "rgba(231,165,90,.9)";
+  ctx.fillRect(-1.2, -10.5, 2.4, 28.8);
+  // бирка
+  ctx.fillStyle = "rgba(255,255,255,.92)";
+  rr(ctx, -10.5, 6.5, 21, 7.5, 1.4); ctx.fill();
+  tinyLabel(ctx, "Bouticle", 0, 10.3, "#7d5a14", 4.2);
+  gloss(ctx, -10.8, -2.5, 1.6, 18, 0.8);
+}
+
+/* =====================================================================
+   ФОН: небо и облака
+   ===================================================================== */
+const cloudsBack = [
+  { x: 40, y: 120, s: 1.0, v: 6 },
+  { x: 250, y: 210, s: 1.3, v: 4 },
+  { x: 120, y: 330, s: 0.9, v: 7 },
+  { x: 300, y: 400, s: 1.1, v: 5 },
+  { x: 20, y: 470, s: 1.2, v: 3.5 },
+];
+function cloudShape(ctx, x, y, s, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x - 22 * s, y + 4 * s, 14 * s, 0, Math.PI * 2);
+  ctx.arc(x - 6 * s, y - 6 * s, 18 * s, 0, Math.PI * 2);
+  ctx.arc(x + 14 * s, y - 2 * s, 15 * s, 0, Math.PI * 2);
+  ctx.arc(x + 28 * s, y + 6 * s, 11 * s, 0, Math.PI * 2);
+  ctx.rect(x - 30 * s, y + 2 * s, 64 * s, 14 * s);
+  ctx.fill();
+  ctx.restore();
+}
+function drawSky(ctx, t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#fce4ef");
+  g.addColorStop(0.5, "#f5d0e6");
+  g.addColorStop(1, "#e7d4f5");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  // мягкое сияние сверху
+  const rg = ctx.createRadialGradient(W / 2, 40, 10, W / 2, 40, 260);
+  rg.addColorStop(0, "rgba(255,255,255,.55)");
+  rg.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, W, H);
+  cloudsBack.forEach(function (c) {
+    const x = ((c.x + t * c.v) % (W + 120)) - 60;
+    cloudShape(ctx, x, c.y, c.s, "#ffffff", 0.38);
+    cloudShape(ctx, x + 4, c.y + 5, c.s * 0.9, "#f8d7e8", 0.25);
+  });
+}
+/* Передний план: полупрозрачные розовые облака внизу — за ними «улетают» подарки */
+function drawForegroundClouds(ctx, t) {
+  if (spriteReady("bg_clouds")) {
+    ctx.save(); ctx.globalAlpha = 0.92;
+    ctx.drawImage(spriteImages.bg_clouds, 0, H - 140, W, 140);
+    ctx.restore();
+    return;
+  }
+  const base = H - 40;
+  ctx.save();
+  const g = ctx.createLinearGradient(0, base - 40, 0, H);
+  g.addColorStop(0, "rgba(248,215,232,0)");
+  g.addColorStop(0.45, "rgba(248,215,232,.62)");
+  g.addColorStop(1, "rgba(236,196,226,.85)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, base - 40, W, H - base + 40);
+  for (let i = 0; i < 7; i++) {
+    const x = ((i * 62 + t * 5) % (W + 80)) - 40;
+    cloudShape(ctx, x, base + 6 + (i % 2) * 10, 1.15, "#ffffff", 0.62);
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = ((i * 74 - t * 3.2) % (W + 90) + (W + 90)) % (W + 90) - 45;
+    cloudShape(ctx, x, base + 34 + (i % 2) * 8, 1.35, "#fbe3ef", 0.8);
+  }
+  ctx.restore();
+}
+
+/* =====================================================================
+   ОБЩЕЕ СОСТОЯНИЕ: копилка, подарки в фоне, частицы, всплывающие подписи
+   ===================================================================== */
+const shared = {
+  bank: 0,
+  gifts: [],      // предметы, улетающие в фон
+  sparks: [],
+  toasts: [],
+  reached: {},    // какие пороги уже показаны
+  lastPromo: null,
+  time: 0,
+};
+
+function addBank(n) {
+  const before = shared.bank;
+  shared.bank += n;
+  REWARDS.forEach(function (r) {
+    if (before < r.at && shared.bank >= r.at) {
+      shared.lastPromo = r;
+      shared.reached[r.at] = true;
+      burst(W / 2, H / 2, "#e7a55a", 40);
+    }
+  });
+  renderBank();
+}
+
+function releaseGift(itemId, x, y, points, phrase) {
+  shared.gifts.push({
+    itemId: itemId, x: x, y: y,
+    vx: (Math.random() - 0.5) * 26,
+    vy: -40 - Math.random() * 30, // лёгкий подскок вверх при откреплении
+    rot: 0, vr: (Math.random() - 0.5) * 1.6,
+    age: 0, life: 3.2,
+  });
+  const it = ITEM_BY_ID[itemId];
+  shared.toasts.push({ x: x, y: y - 10, text: "+" + points + " · " + it.name, sub: phrase || "", age: 0, life: 1.8, born: shared.time });
+  burst(x, y, GROUPS[it.group].light, 10);
+}
+
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 30 + Math.random() * 90;
+    shared.sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: 0.5 + Math.random() * 0.4, color: color, r: 1.2 + Math.random() * 2.2, star: Math.random() < 0.35 });
+  }
+}
+function ring(x, y, color) {
+  shared.sparks.push({ x: x, y: y, vx: 0, vy: 0, age: 0, life: 0.45, color: color, r: 6, ring: true });
+}
+
+function updateShared(dt) {
+  shared.time += dt;
+  shared.gifts = shared.gifts.filter(function (g) {
+    g.age += dt;
+    g.vy += 120 * dt;             // мягко планирует вниз
+    if (g.vy > 95) g.vy = 95;
+    g.x += g.vx * dt + Math.sin(g.age * 2.2) * 8 * dt;
+    g.y += g.vy * dt;
+    g.rot += g.vr * dt;
+    return g.age < g.life && g.y < H + 40;
+  });
+  shared.sparks = shared.sparks.filter(function (p) {
+    p.age += dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vy += 40 * dt;
+    return p.age < p.life;
+  });
+  shared.toasts = shared.toasts.filter(function (t) { t.age += dt; return t.age < t.life; });
+}
+
+/* Подарки рисуются ДО передних облаков, поэтому уходят за них */
+function drawGifts(ctx) {
+  shared.gifts.forEach(function (g) {
+    const k = Math.min(1, g.age / g.life);
+    const scale = 1 - 0.45 * k;                 // уменьшается, уходя в глубину
+    let alpha = 1 - Math.max(0, (k - 0.55) / 0.45) * 0.85;
+    // дополнительно тает, когда заходит в зону передних облаков
+    if (g.y > H - 110) alpha *= Math.max(0.05, 1 - (g.y - (H - 110)) / 90);
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.rotate(g.rot);
+    ctx.globalAlpha = alpha;
+    // мягкое свечение
+    const grd = ctx.createRadialGradient(0, 0, 2, 0, 0, 26 * scale);
+    grd.addColorStop(0, "rgba(255,255,255,.55)");
+    grd.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(0, 0, 26 * scale, 0, Math.PI * 2); ctx.fill();
+    drawItem(ctx, g.itemId, 0, 0, 36 * scale);
+    ctx.restore();
+  });
+}
+function drawSparks(ctx) {
+  shared.sparks.forEach(function (p) {
+    const k = p.age / p.life;
+    ctx.save();
+    ctx.globalAlpha = 1 - k;
+    if (p.ring) {
+      ctx.strokeStyle = p.color; ctx.lineWidth = 2.5 * (1 - k) + 0.5;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r + k * 26, 0, Math.PI * 2); ctx.stroke();
+    } else if (p.star) {
+      drawStar(ctx, p.x, p.y, p.r * 2 * (1 - k * 0.5), p.color);
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 - k * 0.6), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  });
+}
+function drawStar(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    const rr2 = i % 2 === 0 ? r : r * 0.38;
+    const px = x + Math.cos(a) * rr2, py = y + Math.sin(a) * rr2;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+}
+function drawToasts(ctx) {
+  // показываем не больше трёх подписей, складывая их стопкой без наложений
+  const list = shared.toasts.slice(-3);
+  list.forEach(function (t, idx) {
+    const k = t.age / t.life;
+    const slot = list.length - 1 - idx;
+    const y = Math.max(70, Math.min(t.y, 330)) - k * 22 - slot * 36;
+    ctx.save();
+    ctx.globalAlpha = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
+    ctx.font = "700 12px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+    const w = Math.max(ctx.measureText(t.text).width, t.sub ? ctx.measureText(t.sub).width : 0) + 18;
+    const h = t.sub ? 32 : 20;
+    let x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, t.x));
+    ctx.fillStyle = "rgba(255,255,255,.88)";
+    rr(ctx, x - w / 2, y - h / 2, w, h, 10); ctx.fill();
+    ctx.strokeStyle = "rgba(221,137,171,.5)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "#8e3f63"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(t.text, x, t.sub ? y - 6 : y);
+    if (t.sub) {
+      ctx.font = "500 10px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+      ctx.fillStyle = "#b07a2e";
+      ctx.fillText(t.sub, x, y + 8);
+    }
+    ctx.restore();
+  });
+}
+
+/* =====================================================================
+   ИГРА 1: «Облачные пузырьки»
+   ===================================================================== */
+let BR = 18;                 // радиус пузырька
+let COLS = 10;
+let ROW_H = BR * Math.sqrt(3);
+const GRID_TOP = 44;
+const DANGER_Y = 440;
+
+function bubbleX(r, c, shift) { return BR + c * BR * 2 + (((r + shift) % 2) ? BR : 0); }
+function bubbleY(r, drop) { return GRID_TOP + BR + r * ROW_H + drop; }
+
+function BubbleGame() {
+  this.reset(1);
+}
+BubbleGame.prototype.reset = function (wave) {
+  this.wave = wave || 1;
+  this.grid = {};
+  this.shift = 0;       // чётность рядов меняется при опускании потолка
+  this.drop = 0;        // плавное опускание
+  this.dropTarget = 0;
+  this.misses = 0;
+  this.shots = 0;
+  this.flying = null;
+  this.aiming = false;
+  this.aim = -Math.PI / 2;
+  this.state = "intro"; // intro | play | clear | over
+  this.score = 0;
+  this.sent = {};
+  this.pops = [];
+  this.launcher = { x: W / 2, y: H - 78 };
+  const rows = Math.min(5 + Math.floor((this.wave - 1) / 2), 7);
+  const palette = this.palette();
+  for (let r = 0; r < rows; r++) {
+    const n = this.colsInRow(r);
+    for (let c = 0; c < n; c++) {
+      if (Math.random() < 0.06) continue;
+      this.grid[r + "," + c] = this.pickItem(palette);
+    }
+  }
+  this.current = this.pickItem(this.availableGroups());
+  this.next = this.pickItem(this.availableGroups());
+};
+BubbleGame.prototype.palette = function () {
+  const groups = this.wave >= 3 ? ["rose", "lilac", "mint", "peach", "gold"] : ["rose", "lilac", "mint", "peach"];
+  const ids = ITEMS.filter(function (it) { return groups.indexOf(it.group) >= 0; }).map(function (it) { return it.id; });
+  if (ids.indexOf("bouticle_box") < 0) ids.push("bouticle_box"); // редкий золотой бонус с первой волны
+  return ids;
+};
+BubbleGame.prototype.colsInRow = function (r) { return ((r + this.shift) % 2) ? COLS - 1 : COLS; };
+BubbleGame.prototype.availableGroups = function () {
+  const set = {};
+  Object.keys(this.grid).forEach(function (k) { set[ITEM_BY_ID[this.grid[k]].group] = true; }, this);
+  const ids = ITEMS.filter(function (it) { return set[it.group]; }).map(function (it) { return it.id; });
+  return ids.length ? ids : ITEMS.slice(0, 4).map(function (it) { return it.id; });
+};
+BubbleGame.prototype.pickItem = function (ids) {
+  // золотой бокс реже
+  const pool = [];
+  ids.forEach(function (id) { const w = id === "bouticle_box" ? 1 : 3; for (let i = 0; i < w; i++) pool.push(id); });
+  return pool[Math.floor(Math.random() * pool.length)];
+};
+BubbleGame.prototype.neighbors = function (r, c) {
+  const odd = (r + this.shift) % 2;
+  const d = odd
+    ? [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]]
+    : [[0, -1], [0, 1], [-1, -1], [-1, 0], [1, -1], [1, 0]];
+  const out = [];
+  for (let i = 0; i < d.length; i++) {
+    const nr = r + d[i][0], nc = c + d[i][1];
+    if (nr < 0 || nc < 0 || nc >= this.colsInRow(nr)) continue;
+    out.push([nr, nc]);
+  }
+  return out;
+};
+BubbleGame.prototype.setAim = function (x, y) {
+  const dx = x - this.launcher.x, dy = y - this.launcher.y;
+  let a = Math.atan2(dy, dx);
+  // не даём целиться вниз и слишком полого
+  const minA = -Math.PI + 0.18, maxA = -0.18;
+  if (a > 0) a = dx < 0 ? minA : maxA;
+  if (a < minA) a = minA;
+  if (a > maxA) a = maxA;
+  this.aim = a;
+};
+BubbleGame.prototype.shoot = function () {
+  if (this.state !== "play" || this.flying) return;
+  const sp = 620;
+  this.flying = { x: this.launcher.x, y: this.launcher.y, vx: Math.cos(this.aim) * sp, vy: Math.sin(this.aim) * sp, item: this.current };
+  this.shots++;
+};
+BubbleGame.prototype.trajectory = function () {
+  // пунктирная траектория с отскоком от стен
+  const pts = [];
+  let x = this.launcher.x, y = this.launcher.y;
+  let vx = Math.cos(this.aim), vy = Math.sin(this.aim);
+  const step = 4;
+  for (let i = 0; i < 260; i++) {
+    x += vx * step; y += vy * step;
+    if (x < BR) { x = BR + (BR - x); vx = -vx; }
+    if (x > W - BR) { x = W - BR - (x - (W - BR)); vx = -vx; }
+    pts.push([x, y]);
+    if (y < GRID_TOP + BR) break;
+    let hit = false;
+    const keys = Object.keys(this.grid);
+    for (let k = 0; k < keys.length; k++) {
+      const rc = keys[k].split(",");
+      const bx = bubbleX(+rc[0], +rc[1], this.shift), by = bubbleY(+rc[0], this.drop);
+      if ((bx - x) * (bx - x) + (by - y) * (by - y) < (BR * 1.9) * (BR * 1.9)) { hit = true; break; }
+    }
+    if (hit) break;
+  }
+  return pts;
+};
+BubbleGame.prototype.update = function (dt) {
+  if (this.drop < this.dropTarget) this.drop = Math.min(this.dropTarget, this.drop + 60 * dt);
+  this.pops = this.pops.filter(function (p) { p.age += dt; return p.age < 0.4; });
+  const f = this.flying;
+  if (!f) return;
+  const steps = 4;
+  for (let s = 0; s < steps && this.flying; s++) {
+    const h = dt / steps;
+    f.x += f.vx * h; f.y += f.vy * h;
+    if (f.x < BR) { f.x = BR; f.vx = Math.abs(f.vx); }
+    if (f.x > W - BR) { f.x = W - BR; f.vx = -Math.abs(f.vx); }
+    let collide = f.y <= GRID_TOP + BR;
+    if (!collide) {
+      const keys = Object.keys(this.grid);
+      for (let k = 0; k < keys.length; k++) {
+        const rc = keys[k].split(",");
+        const bx = bubbleX(+rc[0], +rc[1], this.shift), by = bubbleY(+rc[0], this.drop);
+        const dx = bx - f.x, dy = by - f.y;
+        if (dx * dx + dy * dy < (BR * 1.85) * (BR * 1.85)) { collide = true; break; }
+      }
+    }
+    if (collide) { this.snap(f); this.flying = null; }
+  }
+};
+BubbleGame.prototype.snap = function (f) {
+  // ближайшая свободная ячейка
+  let best = null, bestD = Infinity;
+  const maxRow = Math.ceil((DANGER_Y - GRID_TOP) / ROW_H) + 3;
+  for (let r = 0; r <= maxRow; r++) {
+    const n = this.colsInRow(r);
+    for (let c = 0; c < n; c++) {
+      if (this.grid[r + "," + c]) continue;
+      const bx = bubbleX(r, c, this.shift), by = bubbleY(r, this.drop);
+      const d = (bx - f.x) * (bx - f.x) + (by - f.y) * (by - f.y);
+      // ячейка должна быть у потолка или рядом с пузырьком
+      if (r > 0) {
+        const nb = this.neighbors(r, c);
+        let touch = false;
+        for (let i = 0; i < nb.length; i++) if (this.grid[nb[i][0] + "," + nb[i][1]]) { touch = true; break; }
+        if (!touch) continue;
+      }
+      if (d < bestD) { bestD = d; best = [r, c]; }
+    }
+  }
+  if (!best) best = [0, Math.max(0, Math.min(this.colsInRow(0) - 1, Math.round((f.x - BR) / (BR * 2))))];
+  const key = best[0] + "," + best[1];
+  this.grid[key] = f.item;
+  const group = ITEM_BY_ID[f.item].group;
+  // поиск группы того же цвета
+  const seen = {}; const stack = [best]; const cluster = [];
+  seen[key] = true;
+  while (stack.length) {
+    const cur = stack.pop();
+    cluster.push(cur);
+    const nb = this.neighbors(cur[0], cur[1]);
+    for (let i = 0; i < nb.length; i++) {
+      const nk = nb[i][0] + "," + nb[i][1];
+      if (seen[nk] || !this.grid[nk]) continue;
+      if (ITEM_BY_ID[this.grid[nk]].group !== group) continue;
+      seen[nk] = true; stack.push(nb[i]);
+    }
+  }
+  let popped = false;
+  if (cluster.length >= 3) {
+    popped = true;
+    const self = this;
+    cluster.forEach(function (rc) {
+      const k = rc[0] + "," + rc[1];
+      const id = self.grid[k];
+      const x = bubbleX(rc[0], rc[1], self.shift), y = bubbleY(rc[0], self.drop);
+      const pts = 10 * ITEM_BY_ID[id].mult;
+      self.score += pts; addBank(pts);
+      self.countSent(id);
+      self.pops.push({ x: x, y: y, age: 0, group: ITEM_BY_ID[id].group });
+      ring(x, y, "#ffffff");
+      releaseGift(id, x, y, pts, cluster.length >= 6 ? "Целая тучка подарков!" : "Улетело в подарок!");
+      delete self.grid[k];
+    });
+    // оторвавшиеся группы
+    const anchored = {}; const st = [];
+    for (let c = 0; c < this.colsInRow(0); c++) if (this.grid["0," + c]) { anchored["0," + c] = true; st.push([0, c]); }
+    while (st.length) {
+      const cur = st.pop();
+      const nb = this.neighbors(cur[0], cur[1]);
+      for (let i = 0; i < nb.length; i++) {
+        const nk = nb[i][0] + "," + nb[i][1];
+        if (anchored[nk] || !this.grid[nk]) continue;
+        anchored[nk] = true; st.push(nb[i]);
+      }
+    }
+    Object.keys(this.grid).forEach(function (k) {
+      if (anchored[k]) return;
+      const rc = k.split(",");
+      const id = self.grid[k];
+      const x = bubbleX(+rc[0], +rc[1], self.shift), y = bubbleY(+rc[0], self.drop);
+      const pts = 20 * ITEM_BY_ID[id].mult;
+      self.score += pts; addBank(pts);
+      self.countSent(id);
+      self.pops.push({ x: x, y: y, age: 0, group: ITEM_BY_ID[id].group });
+      releaseGift(id, x, y, pts, "Кому-то повезло!");
+      delete self.grid[k];
+    });
+    this.misses = 0;
+  } else {
+    this.misses++;
+  }
+  if (Object.keys(this.grid).length === 0) {
+    const bonus = 100 + this.wave * 20;
+    this.score += bonus; addBank(bonus);
+    this.state = "clear";
+    burst(W / 2, 200, "#e7a55a", 50);
+    return;
+  }
+  if (!popped && this.misses >= 5) {
+    this.misses = 0;
+    this.lowerCeiling();
+  }
+  // проверка нижней границы
+  let lowest = 0;
+  Object.keys(this.grid).forEach(function (k) {
+    const rc = k.split(",");
+    lowest = Math.max(lowest, bubbleY(+rc[0], this.dropTarget));
+  }, this);
+  if (lowest + BR > DANGER_Y) { this.state = "over"; return; }
+  this.current = this.next;
+  this.next = this.pickItem(this.availableGroups());
+};
+BubbleGame.prototype.countSent = function (id) { this.sent[id] = (this.sent[id] || 0) + 1; };
+BubbleGame.prototype.lowerCeiling = function () {
+  // новый ряд сверху: сдвигаем все на ряд вниз и меняем чётность
+  const ng = {};
+  Object.keys(this.grid).forEach(function (k) {
+    const rc = k.split(",");
+    ng[(+rc[0] + 1) + "," + rc[1]] = this.grid[k];
+  }, this);
+  this.shift = (this.shift + 1) % 2;
+  const pal = this.availableGroups();
+  for (let c = 0; c < this.colsInRow(0); c++) ng["0," + c] = this.pickItem(pal.length ? pal : ITEMS.slice(0, 4).map(function (i) { return i.id; }));
+  this.grid = ng;
+  this.drop -= ROW_H;
+  this.dropTarget += 0; // цель остаётся, drop догоняет
+  shared.toasts.push({ x: W / 2, y: 250, text: "Облака опустились чуть ниже", sub: "", age: 0, life: 1.4 });
+};
+BubbleGame.prototype.topItem = function () {
+  let best = null, n = 0;
+  Object.keys(this.sent).forEach(function (k) { if (this.sent[k] > n) { n = this.sent[k]; best = k; } }, this);
+  return best || "irle_spray";
+};
+BubbleGame.prototype.draw = function (ctx) {
+  // потолок
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  rr(ctx, 8, 6, W - 16, 16, 8); ctx.fill();
+  ctx.restore();
+
+  const self = this;
+  Object.keys(this.grid).forEach(function (k) {
+    const rc = k.split(",");
+    drawBubble(ctx, bubbleX(+rc[0], +rc[1], self.shift), bubbleY(+rc[0], self.drop), BR, self.grid[k], shared.time);
+  });
+  this.pops.forEach(function (p) {
+    const k = p.age / 0.4;
+    ctx.save();
+    ctx.globalAlpha = 1 - k;
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3 * (1 - k) + 0.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y, BR + k * 16, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = GROUPS[p.group].base; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y, BR * (1 + k * 0.4), 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  });
+
+  // линия опасности
+  ctx.save();
+  ctx.setLineDash([4, 6]);
+  ctx.strokeStyle = "rgba(184,95,134,.35)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(10, DANGER_Y + BR); ctx.lineTo(W - 10, DANGER_Y + BR); ctx.stroke();
+  ctx.restore();
+
+  // прицел
+  if (this.state === "play" && !this.flying && this.aiming) {
+    const pts = this.trajectory();
+    ctx.save();
+    for (let i = 0; i < pts.length; i += 4) {
+      const k = i / pts.length;
+      ctx.globalAlpha = 0.85 - k * 0.5;
+      ctx.fillStyle = i % 8 === 0 ? "#dd89ab" : "#ffffff";
+      ctx.beginPath(); ctx.arc(pts[i][0], pts[i][1], 2.6 - k * 1.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  if (this.flying) drawBubble(ctx, this.flying.x, this.flying.y, BR, this.flying.item, shared.time);
+
+  // пусковая установка-облачко
+  const L = this.launcher;
+  cloudShape(ctx, L.x - 2, L.y + 20, 1.25, "#ffffff", 0.85);
+  cloudShape(ctx, L.x + 2, L.y + 26, 1.0, "#f8d7e8", 0.7);
+  if (!this.flying && this.state === "play") {
+    ctx.save();
+    ctx.translate(L.x, L.y);
+    ctx.rotate(this.aim + Math.PI / 2);
+    ctx.fillStyle = "rgba(221,137,171,.85)";
+    rr(ctx, -3, -BR - 16, 6, 16, 3); ctx.fill();
+    ctx.restore();
+    drawBubble(ctx, L.x, L.y, BR, this.current, shared.time);
+  }
+  // следующий
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,.7)";
+  ctx.beginPath(); ctx.arc(L.x + 62, L.y + 8, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  drawBubble(ctx, L.x + 62, L.y + 8, 12, this.next, shared.time);
+  ctx.save();
+  ctx.fillStyle = "#8e3f63"; ctx.font = "600 9px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+  ctx.textAlign = "center"; ctx.fillText("далее", L.x + 62, L.y + 30);
+  ctx.restore();
+
+  // счёт раунда
+  hudPill(ctx, 12, 30, "Волна " + this.wave);
+  hudPill(ctx, W - 12, 30, "Очки " + this.score, true);
+
+  if (this.state === "intro") {
+    overlayCard(ctx, "Облачные пузырьки", [
+      "Ведите пальцем или мышью — прицел,",
+      "отпустите — выстрел.",
+      "3 одинаковых пузырька лопаются,",
+      "а флаконы улетают сквозь облака в подарок.",
+    ], "Нажмите, чтобы начать", null);
+  } else if (this.state === "clear") {
+    overlayCard(ctx, "Волна " + this.wave + " пройдена!", ["Все подарки отправлены.", "Бонус за волну начислен."], "Нажмите — следующая волна", this.topItem());
+  } else if (this.state === "over") {
+    overlayCard(ctx, "Облака опустились", ["Ничего страшного — подарки уже улетели.", "Очки раунда: " + this.score], "Нажмите, чтобы сыграть снова", this.topItem());
+  }
+};
+
+function drawBubble(ctx, x, y, r, itemId, t) {
+  const g = GROUPS[ITEM_BY_ID[itemId].group];
+  ctx.save();
+  // тело пузырька
+  const grd = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  grd.addColorStop(0, "rgba(255,255,255,.95)");
+  grd.addColorStop(0.35, hexA(g.light, 0.85));
+  grd.addColorStop(0.8, hexA(g.base, 0.8));
+  grd.addColorStop(1, hexA(g.deep, 0.9));
+  ctx.fillStyle = grd;
+  ctx.beginPath(); ctx.arc(x, y, r - 0.6, 0, Math.PI * 2); ctx.fill();
+  // предмет внутри
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r - 1.5, 0, Math.PI * 2); ctx.clip();
+  drawItem(ctx, itemId, x, y + r * 0.05, r * 1.45);
+  ctx.restore();
+  // перламутровый ободок
+  ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(x, y, r - 1, 0, Math.PI * 2); ctx.stroke();
+  if (itemId === "bouticle_box") {
+    ctx.strokeStyle = "rgba(231,165,90,.9)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x, y, r - 0.4, 0, Math.PI * 2); ctx.stroke();
+  }
+  // блик
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.45, r * 0.22, r * 0.12, -0.7, 0, Math.PI * 2); ctx.fill();
+  // радужный отблеск
+  ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(x, y, r * 0.72, 0.3, 1.2); ctx.stroke();
+  ctx.restore();
+}
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+}
+function hudPill(ctx, x, y, text, right) {
+  ctx.save();
+  ctx.font = "700 11px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+  const w = ctx.measureText(text).width + 16;
+  const left = right ? x - w : x;
+  ctx.fillStyle = "rgba(255,255,255,.72)";
+  rr(ctx, left, y - 10, w, 20, 10); ctx.fill();
+  ctx.fillStyle = "#8e3f63"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, left + w / 2, y + 0.5);
+  ctx.restore();
+}
+function overlayCard(ctx, title, lines, action, itemId, itemLabel) {
+  ctx.save();
+  ctx.fillStyle = "rgba(120,70,100,.18)";
+  ctx.fillRect(0, 0, W, H);
+  const cw = 290, ch = itemId ? 250 : 200;
+  const cx = (W - cw) / 2, cy = (H - ch) / 2 - 20;
+  ctx.shadowColor = "rgba(140,70,110,.25)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = "rgba(255,255,255,.95)";
+  rr(ctx, cx, cy, cw, ch, 20); ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#8e3f63";
+  ctx.font = "700 20px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+  ctx.fillText(title, W / 2, cy + 32);
+  ctx.fillStyle = "#5f5560";
+  ctx.font = "500 13px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+  lines.forEach(function (l, i) { ctx.fillText(l, W / 2, cy + 62 + i * 19); });
+  let ay = cy + 62 + lines.length * 19 + 14;
+  if (itemId) {
+    const it = ITEM_BY_ID[itemId];
+    const by = ay + 30;
+    ctx.fillStyle = "#fdf0f6";
+    rr(ctx, cx + 24, ay, cw - 48, 62, 14); ctx.fill();
+    drawItem(ctx, itemId, cx + 58, by, 46);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#b07a2e"; ctx.font = "600 10px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+    ctx.fillText(itemLabel || "ТОВАР РАУНДА", cx + 90, by - 12);
+    ctx.fillStyle = "#474a51"; ctx.font = "700 13px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+    ctx.fillText(it.name, cx + 90, by + 6);
+    ctx.fillStyle = "#7b7e88"; ctx.font = "500 11px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+    ctx.fillText("смотрите в каталоге «Каприз»", cx + 90, by + 22);
+    ay += 74;
+  }
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  const aw = 210;
+  ctx.fillStyle = "#dd89ab";
+  rr(ctx, W / 2 - aw / 2, cy + ch - 40, aw, 28, 14); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.font = "700 12px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+  ctx.fillText(action, W / 2, cy + ch - 26);
+  ctx.restore();
+}
+
+/* =====================================================================
+   ИГРА 2: «Небесный пинбол»
+   ===================================================================== */
+const BALL_R = 8;
+let PAD_W = 84;
+const PAD_H = 14, PAD_Y = 486;
+
+function PinballGame() { this.reset(1); }
+PinballGame.prototype.reset = function (wave) {
+  this.wave = wave || 1;
+  this.score = 0;
+  this.pearls = 3;
+  this.sent = {};
+  this.state = "intro"; // intro | ready | play | clear | over
+  this.paddle = { x: W / 2, tx: W / 2 };
+  this.ball = { x: W / 2, y: PAD_Y - PAD_H / 2 - BALL_R, vx: 0, vy: 0, trail: [] };
+  this.mounts = [];
+  this.combo = 0;
+  const rows = 3, cols = 6;
+  const layout = [
+    ["irle_spray", "icon_serum", "ollin_mask", "peregi_diffuser", "icon_serum", "irle_spray"],
+    ["ollin_mask", "bouticle_box", "irle_spray", "icon_serum", "bouticle_box", "ollin_mask"],
+    ["icon_serum", "peregi_diffuser", "ollin_mask", "irle_spray", "peregi_diffuser", "icon_serum"],
+  ];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      let id = layout[r][c];
+      if (this.wave >= 2 && id !== "bouticle_box" && Math.random() < 0.12) id = "bouticle_box";
+      const it = ITEM_BY_ID[id];
+      const extra = this.wave >= 3 && it.hits > 1 ? 1 : 0;
+      this.mounts.push({ id: id, c: c, x: 0, y: 78 + r * 62, hits: it.hits + extra, max: it.hits + extra, alive: true, shake: 0, glow: 0 });
+    }
+  }
+  this.bumpers = [
+    { fx: 92 / 360, x: 92, y: 318, r: 24, pulse: 0 },
+    { fx: 268 / 360, x: 268, y: 318, r: 24, pulse: 0 },
+    { fx: 0.5, x: 180, y: 372, r: 22, pulse: 0 },
+  ];
+  this.layout();
+  this.keys = { l: false, r: false };
+};
+// Раскладка витрины по текущей ширине поля: на ПК флаконы стоят шире
+PinballGame.prototype.layout = function () {
+  const wide = W > 400;
+  const cols = 6;
+  this.mounts.forEach(function (m) {
+    m.x = wide ? W * (0.09 + m.c * 0.164) : 45 + m.c * 54;
+  });
+  this.bumpers.forEach(function (b) { b.x = b.fx * W; b.r = wide ? 28 : 24; });
+};
+PinballGame.prototype.speed = function () { return 300 + Math.min(80, (this.wave - 1) * 25); };
+PinballGame.prototype.launch = function () {
+  if (this.state === "intro") { this.state = "ready"; return; }
+  if (this.state === "clear") { this.reset(this.wave + 1); this.state = "ready"; return; }
+  if (this.state === "over") { this.reset(1); this.state = "ready"; return; }
+  if (this.state !== "ready") return;
+  const sp = this.speed();
+  const a = -Math.PI / 2 + (Math.random() - 0.5) * 0.6;
+  this.ball.vx = Math.cos(a) * sp; this.ball.vy = Math.sin(a) * sp;
+  this.state = "play";
+};
+PinballGame.prototype.attachBall = function () {
+  this.ball.x = this.paddle.x;
+  this.ball.y = PAD_Y - PAD_H / 2 - BALL_R - 1;
+  this.ball.vx = 0; this.ball.vy = 0; this.ball.trail = [];
+};
+PinballGame.prototype.update = function (dt) {
+  const p = this.paddle;
+  if (this.keys.l) p.tx -= 420 * dt;
+  if (this.keys.r) p.tx += 420 * dt;
+  p.tx = Math.max(PAD_W / 2 + 6, Math.min(W - PAD_W / 2 - 6, p.tx));
+  p.x += (p.tx - p.x) * Math.min(1, dt * 22);
+  this.mounts.forEach(function (m) { if (m.shake > 0) m.shake -= dt; if (m.glow > 0) m.glow -= dt; });
+  this.bumpers.forEach(function (b) { if (b.pulse > 0) b.pulse -= dt; });
+  if (this.state === "ready") { this.attachBall(); return; }
+  if (this.state !== "play") return;
+  const b = this.ball;
+  const steps = 6;
+  for (let s = 0; s < steps && this.state === "play"; s++) this.step(dt / steps);
+  b.trail.push([b.x, b.y]);
+  if (b.trail.length > 14) b.trail.shift();
+};
+PinballGame.prototype.step = function (h) {
+  const b = this.ball;
+  b.x += b.vx * h; b.y += b.vy * h;
+  const L = 8, R = W - 8, T = 30;
+  if (b.x < L + BALL_R) { b.x = L + BALL_R; b.vx = Math.abs(b.vx); }
+  if (b.x > R - BALL_R) { b.x = R - BALL_R; b.vx = -Math.abs(b.vx); }
+  if (b.y < T + BALL_R) { b.y = T + BALL_R; b.vy = Math.abs(b.vy); }
+
+  // бамперы-облака
+  for (let i = 0; i < this.bumpers.length; i++) {
+    const bp = this.bumpers[i];
+    const dx = b.x - bp.x, dy = b.y - bp.y;
+    const d = Math.hypot(dx, dy), min = bp.r + BALL_R;
+    if (d < min && d > 0) {
+      const nx = dx / d, ny = dy / d;
+      b.x = bp.x + nx * min; b.y = bp.y + ny * min;
+      const dot = b.vx * nx + b.vy * ny;
+      b.vx -= 2 * dot * nx; b.vy -= 2 * dot * ny;
+      const sp = Math.hypot(b.vx, b.vy) * 1.04;
+      const n2 = Math.hypot(b.vx, b.vy) || 1;
+      b.vx = b.vx / n2 * sp; b.vy = b.vy / n2 * sp;
+      bp.pulse = 0.3;
+      this.combo++;
+      const pts = 5;
+      this.score += pts; addBank(pts);
+      ring(bp.x, bp.y, "#ffffff");
+      burst(b.x, b.y, "#f8d7e8", 6);
+    }
+  }
+
+  // флаконы на креплениях
+  for (let i = 0; i < this.mounts.length; i++) {
+    const m = this.mounts[i];
+    if (!m.alive) continue;
+    const hw = 17, hh = 22;
+    // ближайшая точка прямоугольника
+    const cx = Math.max(m.x - hw, Math.min(b.x, m.x + hw));
+    const cy = Math.max(m.y - hh, Math.min(b.y, m.y + hh));
+    let dx = b.x - cx, dy = b.y - cy;
+    let d = Math.hypot(dx, dy);
+    const inside = cx === b.x && cy === b.y;
+    if (d < BALL_R || inside) {
+      if (inside || d === 0) {
+        // выталкиваем по наименьшему проникновению
+        const pl = b.x - (m.x - hw), pr = (m.x + hw) - b.x, pt = b.y - (m.y - hh), pb = (m.y + hh) - b.y;
+        const mn = Math.min(pl, pr, pt, pb);
+        if (mn === pl) { dx = -1; dy = 0; b.x = m.x - hw - BALL_R; }
+        else if (mn === pr) { dx = 1; dy = 0; b.x = m.x + hw + BALL_R; }
+        else if (mn === pt) { dx = 0; dy = -1; b.y = m.y - hh - BALL_R; }
+        else { dx = 0; dy = 1; b.y = m.y + hh + BALL_R; }
+      } else {
+        dx /= d; dy /= d;
+        b.x = cx + dx * BALL_R; b.y = cy + dy * BALL_R;
+      }
+      const dot = b.vx * dx + b.vy * dy;
+      if (dot < 0) { b.vx -= 2 * dot * dx; b.vy -= 2 * dot * dy; }
+      this.hitMount(m);
+    }
+  }
+
+  // платформа
+  const p = this.paddle;
+  if (b.vy > 0 && b.y + BALL_R >= PAD_Y - PAD_H / 2 && b.y - BALL_R <= PAD_Y + PAD_H / 2 && Math.abs(b.x - p.x) <= PAD_W / 2 + BALL_R * 0.6) {
+    const rel = Math.max(-1, Math.min(1, (b.x - p.x) / (PAD_W / 2)));
+    const sp = Math.max(this.speed(), Math.hypot(b.vx, b.vy));
+    const ang = rel * 1.05; // от -60° до 60° от вертикали
+    b.vx = Math.sin(ang) * sp;
+    b.vy = -Math.cos(ang) * sp;
+    b.y = PAD_Y - PAD_H / 2 - BALL_R - 0.5;
+    this.combo = 0;
+    burst(b.x, b.y + BALL_R, "#ffffff", 4);
+  }
+  // не даём застрять в почти горизонтальном полёте
+  if (Math.abs(b.vy) < 40) b.vy = b.vy < 0 ? -40 : 40;
+
+  if (b.y - BALL_R > H) {
+    this.pearls--;
+    this.combo = 0;
+    if (this.pearls <= 0) { this.state = "over"; }
+    else { this.state = "ready"; this.attachBall(); }
+  }
+
+  if (this.mounts.every(function (m) { return !m.alive; })) {
+    const bonus = 150 + this.pearls * 50;
+    this.score += bonus; addBank(bonus);
+    this.state = "clear";
+    burst(W / 2, 220, "#e7a55a", 60);
+  }
+};
+PinballGame.prototype.hitMount = function (m) {
+  const it = ITEM_BY_ID[m.id];
+  m.hits--;
+  m.shake = 0.25;
+  m.glow = 0.4;
+  ring(m.x, m.y, it.mult > 1 ? "#e7a55a" : "#ffffff");
+  if (m.hits > 0) {
+    const pts = 5;
+    this.score += pts; addBank(pts);
+    burst(m.x, m.y + 10, GROUPS[it.group].light, 5);
+    return;
+  }
+  m.alive = false;
+  this.combo++;
+  const pts = 20 * it.mult + Math.min(this.combo, 5) * 2;
+  this.score += pts; addBank(pts);
+  this.sent[m.id] = (this.sent[m.id] || 0) + 1;
+  releaseGift(m.id, m.x, m.y, pts, "Отправлено в подарок!");
+};
+PinballGame.prototype.topItem = function () {
+  let best = null, n = 0;
+  Object.keys(this.sent).forEach(function (k) { if (this.sent[k] > n) { n = this.sent[k]; best = k; } }, this);
+  return best || "bouticle_box";
+};
+PinballGame.prototype.draw = function (ctx) {
+  // верхняя планка-небо
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,.5)";
+  rr(ctx, 8, 8, W - 16, 18, 9); ctx.fill();
+  ctx.fillStyle = "#8e3f63"; ctx.font = "600 10px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("Небесная витрина «Каприз»", W / 2, 17);
+  ctx.restore();
+
+  // крепления и флаконы
+  this.mounts.forEach(function (m) {
+    const it = ITEM_BY_ID[m.id];
+    const g = GROUPS[it.group];
+    if (!m.alive) {
+      // пустой золотой крючок
+      ctx.save();
+      ctx.strokeStyle = "rgba(231,165,90,.55)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(m.x, m.y - 30); ctx.lineTo(m.x, m.y - 24); ctx.stroke();
+      ctx.beginPath(); ctx.arc(m.x, m.y - 21, 3, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    const shake = m.shake > 0 ? Math.sin(m.shake * 60) * 2 : 0;
+    ctx.save();
+    ctx.translate(shake, 0);
+    // облачко-крепление и золотой крючок
+    cloudShape(ctx, m.x, m.y - 30, 0.42, "#ffffff", 0.8);
+    ctx.strokeStyle = "#e7a55a"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(m.x, m.y - 27); ctx.lineTo(m.x, m.y - 21); ctx.stroke();
+    // аура у прочных
+    if (m.max > 1) {
+      const a = 0.25 + 0.15 * Math.sin(shared.time * 4) + (m.glow > 0 ? 0.3 : 0);
+      const grd = ctx.createRadialGradient(m.x, m.y, 6, m.x, m.y, 32);
+      grd.addColorStop(0, hexA(g.light, a + 0.2));
+      grd.addColorStop(1, hexA(g.base, 0));
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(m.x, m.y, 32, 0, Math.PI * 2); ctx.fill();
+    } else if (m.glow > 0) {
+      ctx.fillStyle = "rgba(255,255,255," + (m.glow * 1.2) + ")";
+      ctx.beginPath(); ctx.arc(m.x, m.y, 26, 0, Math.PI * 2); ctx.fill();
+    }
+    drawItem(ctx, m.id, m.x, m.y + 1, 42);
+    // индикатор оставшихся касаний
+    if (m.max > 1) {
+      for (let i = 0; i < m.max; i++) {
+        ctx.beginPath();
+        ctx.arc(m.x - (m.max - 1) * 4 + i * 8, m.y + 27, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = i < m.hits ? "#e7a55a" : "rgba(255,255,255,.6)";
+        ctx.fill();
+      }
+      ctx.fillStyle = "#7d5a14"; ctx.font = "700 9px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText("×" + it.mult, m.x + 14, m.y - 14);
+    }
+    ctx.restore();
+  });
+
+  // бамперы
+  this.bumpers.forEach(function (bp) {
+    const k = bp.pulse > 0 ? 1 + bp.pulse * 0.5 : 1;
+    ctx.save();
+    const grd = ctx.createRadialGradient(bp.x, bp.y, 4, bp.x, bp.y, bp.r * 1.6 * k);
+    grd.addColorStop(0, "rgba(255,255,255,.9)");
+    grd.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.r * 1.6 * k, 0, Math.PI * 2); ctx.fill();
+    cloudShape(ctx, bp.x, bp.y - 2, (bp.r / 24) * 0.95 * k, "#ffffff", 0.95);
+    cloudShape(ctx, bp.x + 2, bp.y + 4, (bp.r / 24) * 0.8 * k, "#f8d7e8", 0.7);
+    ctx.strokeStyle = "rgba(221,137,171,.55)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.r * k, 0, Math.PI * 2); ctx.stroke();
+    drawStar(ctx, bp.x, bp.y, 5, "#e7a55a");
+    ctx.restore();
+  });
+
+  // платформа
+  const p = this.paddle;
+  ctx.save();
+  ctx.shadowColor = "rgba(184,95,134,.35)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+  const pg = ctx.createLinearGradient(0, PAD_Y - PAD_H / 2, 0, PAD_Y + PAD_H / 2);
+  pg.addColorStop(0, "#ffffff"); pg.addColorStop(0.5, "#f6c4d9"); pg.addColorStop(1, "#dd89ab");
+  ctx.fillStyle = pg;
+  rr(ctx, p.x - PAD_W / 2, PAD_Y - PAD_H / 2, PAD_W, PAD_H, PAD_H / 2); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = "#e7a55a";
+  ctx.beginPath(); ctx.arc(p.x - PAD_W / 2 + 5, PAD_Y, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(p.x + PAD_W / 2 - 5, PAD_Y, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // жемчужина
+  if (this.state === "ready" || this.state === "play") {
+    const b = this.ball;
+    b.trail.forEach(function (t, i) {
+      const k = (i + 1) / b.trail.length;
+      ctx.save();
+      ctx.globalAlpha = k * 0.35;
+      ctx.fillStyle = "#fff6fb";
+      ctx.beginPath(); ctx.arc(t[0], t[1], BALL_R * k, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+    ctx.save();
+    const grd = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, BALL_R + 1);
+    grd.addColorStop(0, "#ffffff");
+    grd.addColorStop(0.6, "#fbe6f0");
+    grd.addColorStop(1, "#e3b6d6");
+    ctx.shadowColor = "rgba(255,255,255,.9)"; ctx.shadowBlur = 12;
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  hudPill(ctx, 12, 40, "Волна " + this.wave);
+  hudPill(ctx, W - 12, 40, "Очки " + this.score, true);
+  // жемчужины
+  ctx.save();
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath(); ctx.arc(W / 2 - 14 + i * 14, 40, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = i < this.pearls ? "#ffffff" : "rgba(255,255,255,.3)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(221,137,171,.7)"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  ctx.restore();
+
+  if (this.state === "ready") {
+    ctx.save();
+    ctx.fillStyle = "rgba(142,63,99,.85)"; ctx.font = "600 12px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Нажмите, чтобы запустить жемчужину", W / 2, 470);
+    ctx.restore();
+  }
+  if (this.state === "intro") {
+    overlayCard(ctx, "Небесный пинбол", [
+      "Ведите пальцем или мышью — платформа.",
+      "Нажмите — запуск жемчужины.",
+      "Флаконы не бьются: открепляются",
+      "и улетают сквозь облака в подарок.",
+    ], "Нажмите, чтобы начать", null);
+  } else if (this.state === "clear") {
+    overlayCard(ctx, "Витрина свободна!", ["Все подарки отправлены.", "Бонус за волну и жемчужины начислен."], "Нажмите — следующая волна", this.topItem());
+  } else if (this.state === "over") {
+    overlayCard(ctx, "Жемчужины закончились", ["Подарки уже улетели к своим людям.", "Очки раунда: " + this.score], "Нажмите, чтобы сыграть снова", this.topItem());
+  }
+};
+
+
+/* =====================================================================
+   ИГРА 3: «Лыжный спуск» — вид от третьего лица сзади флакона на лыжах
+   ===================================================================== */
+const SKI_HORIZON = 172;
+const SKI_PLAYER_Y = 470;
+const SKI_ZMAX = 1.25;
+
+function skiProj(z) { return 1 / (1 + Math.max(-0.2, z) * 3.4); }
+function skiScreenY(z) { const p = skiProj(z); return SKI_HORIZON + (SKI_PLAYER_Y + 40 - SKI_HORIZON) * p; }
+function skiHalfW(z) { return (26 + 190 * skiProj(z)) * (W / 360); }
+function skiScreenX(lane, z) { return W / 2 + lane * skiHalfW(z); }
+
+/* Флакон на розовых лыжах, вид сзади. Центр — между лыжами на снегу. */
+function drawSkiBottle(ctx, x, y, scale, lean, airborne, t, flash) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  if (spriteReady("ski_bottle")) {
+    const img = spriteImages.ski_bottle;
+    const h = 92, w = img.naturalWidth * (h / img.naturalHeight);
+    ctx.rotate(lean * 0.25 + (airborne ? Math.sin(t * 9) * 0.18 : 0));
+    ctx.drawImage(img, -w / 2, -h + 6, w, h);
+    ctx.restore();
+    return;
+  }
+  if (flash) ctx.globalAlpha *= 0.45 + 0.55 * Math.abs(Math.sin(t * 22));
+  ctx.rotate(lean * 0.22);
+  if (airborne) ctx.rotate(Math.sin(t * 7) * 0.22);
+  // лыжи лежат ПЛАШМЯ на снегу под флаконом, вдоль движения (от нас вперёд):
+  // видны плоские задники позади дна флакона, ближе к камере; носки уходят вперёд под флакон
+  [-1, 1].forEach(function (sd) {
+    ctx.save();
+    ctx.translate(sd * 9, 0);
+    ctx.rotate(sd * 0.10 + lean * 0.04);
+    const sg = ctx.createLinearGradient(0, -14, 0, 8);
+    sg.addColorStop(0, "#f4a3c4"); sg.addColorStop(1, "#e26f9c");
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.moveTo(-3.6, -14);
+    ctx.lineTo(3.6, -14);
+    ctx.lineTo(4.8, 7);
+    ctx.quadraticCurveTo(0, 9.6, -4.8, 7);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#b8557f"; ctx.lineWidth = 0.9; ctx.stroke();
+    // торец задника — тонкая кромка
+    ctx.fillStyle = "#c9567f";
+    ctx.beginPath(); ctx.moveTo(-4.8, 7); ctx.quadraticCurveTo(0, 9.6, 4.8, 7); ctx.lineTo(4.6, 8.4); ctx.quadraticCurveTo(0, 11, -4.6, 8.4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(-0.6, -11); ctx.lineTo(-1.0, 6); ctx.stroke();
+    ctx.restore();
+  });
+  // корпус флакона сзади
+  const bg = ctx.createLinearGradient(-15, 0, 15, 0);
+  bg.addColorStop(0, "#f9c3d8"); bg.addColorStop(0.45, "#f29bbb"); bg.addColorStop(1, "#d9729c");
+  ctx.fillStyle = bg;
+  rr(ctx, -15, -62, 30, 50, 7); ctx.fill();
+  ctx.strokeStyle = "rgba(150,60,100,.35)"; ctx.lineWidth = 0.8; ctx.stroke();
+  // плечики и крышка
+  ctx.fillStyle = "#f6d38f";
+  rr(ctx, -8, -70, 16, 9, 2.5); ctx.fill();
+  ctx.fillStyle = "#e7a55a";
+  rr(ctx, -6.5, -75, 13, 6, 2); ctx.fill();
+  // шарфик развевается
+  ctx.fillStyle = "#e7a55a";
+  ctx.beginPath();
+  ctx.moveTo(-9, -62);
+  ctx.quadraticCurveTo(-20 - Math.sin(t * 10) * 4, -58 + Math.sin(t * 8) * 3, -30, -50 + Math.sin(t * 12) * 5);
+  ctx.quadraticCurveTo(-20, -52, -8, -56);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#f3c27a";
+  rr(ctx, -15.5, -63, 31, 6, 3); ctx.fill();
+  // блик
+  ctx.fillStyle = "rgba(255,255,255,.6)";
+  rr(ctx, -11, -58, 3.2, 40, 1.6); ctx.fill();
+  // надпись на спинке
+  tinyLabel(ctx, "Каприз", 0, -36, "rgba(255,255,255,.9)", 7);
+  // крепления на лыжах прямо под дном флакона
+  [-1, 1].forEach(function (sd) {
+    ctx.fillStyle = "#c98a3e";
+    rr(ctx, sd * 9.5 - 4.6, -15.5, 9.2, 4.2, 1.4); ctx.fill();
+    ctx.fillStyle = "#f6d38f";
+    ctx.fillRect(sd * 9.5 - 3.4, -14.6, 6.8, 1.1);
+  });
+  ctx.restore();
+}
+
+function drawPine(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.fillStyle = "#8a6a55";
+  ctx.fillRect(-2.5, -10, 5, 11);
+  const cols = ["#9cc9b8", "#8bbdaa", "#a9d4c4"];
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = cols[i];
+    ctx.beginPath();
+    ctx.moveTo(0, -62 + i * 15);
+    ctx.lineTo(20 - i * 3, -30 + i * 11);
+    ctx.lineTo(-20 + i * 3, -30 + i * 11);
+    ctx.closePath(); ctx.fill();
+    // снег на ветках
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.beginPath();
+    ctx.moveTo(0, -62 + i * 15);
+    ctx.lineTo(8 - i, -50 + i * 13);
+    ctx.lineTo(3, -48 + i * 13);
+    ctx.lineTo(0, -52 + i * 13);
+    ctx.lineTo(-4, -47 + i * 13);
+    ctx.lineTo(-8 + i, -50 + i * 13);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawDrift(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(s, s);
+  const g = ctx.createLinearGradient(0, -22, 0, 4);
+  g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#e9d8ee");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(0, -6, 26, 14, 0, Math.PI, 0);
+  ctx.ellipse(0, -6, 26, 5, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.fillStyle = "rgba(221,137,171,.35)";
+  ctx.beginPath(); ctx.ellipse(6, -8, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function drawSnowman(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "rgba(170,150,190,.5)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(0, -12, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -32, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#5b4a5e";
+  ctx.beginPath(); ctx.arc(-3, -34, 1.2, 0, Math.PI * 2); ctx.arc(3, -34, 1.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#e7a55a";
+  ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(7, -30.5); ctx.lineTo(0, -29.5); ctx.fill();
+  // розовая шапочка и подарок
+  ctx.fillStyle = "#dd89ab";
+  rr(ctx, -8, -46, 16, 7, 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -47, 2.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f6d38f";
+  rr(ctx, 9, -20, 12, 10, 1.5); ctx.fill();
+  ctx.fillStyle = "#dd89ab"; ctx.fillRect(14, -20, 2, 10);
+  ctx.restore();
+}
+function drawFlag(ctx, x, y, s, side) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(s, s);
+  ctx.strokeStyle = "#b9a3c9"; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -40); ctx.stroke();
+  ctx.fillStyle = side < 0 ? "#dd89ab" : "#e7a55a";
+  ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(side < 0 ? 16 : -16, -34); ctx.lineTo(0, -28); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawRamp(ctx, x, y, s, t) {
+  const time = t || 0;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s * 1.3, s * 1.3);
+  // тень, отброшенная ЗА приподнятой верхней кромкой (дальше от нас, к горизонту)
+  ctx.fillStyle = "rgba(71,74,81,.32)";
+  ctx.beginPath(); ctx.ellipse(0, -50, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
+  // свечение вокруг
+  const glow = ctx.createRadialGradient(0, -20, 6, 0, -20, 72);
+  glow.addColorStop(0, "rgba(255,120,170,.45)");
+  glow.addColorStop(1, "rgba(255,120,170,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(0, -20, 72, 0, Math.PI * 2); ctx.fill();
+  // передняя стенка обрыва под верхней кромкой (видна, если смотреть чуть сбоку — здесь тонкая тёмная полоса под губой)
+  ctx.fillStyle = "#b8326f";
+  ctx.beginPath();
+  ctx.moveTo(-27, -40); ctx.lineTo(27, -40); ctx.lineTo(25, -33); ctx.lineTo(-25, -33);
+  ctx.closePath(); ctx.fill();
+  // настил: симметричная трапеция — широкий въезд внизу (ближе к нам), уже и выше — губа отрыва вверху
+  const g = ctx.createLinearGradient(0, 8, 0, -42);
+  g.addColorStop(0, "#ff5f9e");
+  g.addColorStop(0.55, "#ff7f8a");
+  g.addColorStop(1, "#f59e0b");
+  ctx.beginPath();
+  ctx.moveTo(-42, 8);
+  ctx.quadraticCurveTo(-36, -16, -27, -40);
+  ctx.lineTo(27, -40);
+  ctx.quadraticCurveTo(36, -16, 42, 8);
+  ctx.closePath();
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 1.6; ctx.stroke();
+  // боковые бортики, сходящиеся к верхней губе
+  ctx.strokeStyle = "#fff3c4"; ctx.lineWidth = 3.2; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-42, 8); ctx.quadraticCurveTo(-36, -16, -27, -40); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(42, 8); ctx.quadraticCurveTo(36, -16, 27, -40); ctx.stroke();
+  // ближняя кромка въезда — вровень со снегом
+  ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-42, 8); ctx.lineTo(42, 8); ctx.stroke();
+  // верхняя губа отрыва — светящаяся
+  ctx.save();
+  ctx.shadowColor = "#fff3c4"; ctx.shadowBlur = 8;
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(-27, -40); ctx.lineTo(27, -40); ctx.stroke();
+  ctx.restore();
+  // стрелки ▲▲, бегущие прямо вверх по центру настила
+  for (let i = 0; i < 3; i++) {
+    const k = ((time * 0.9 + i / 3) % 1);
+    const ay = 4 - k * 40;
+    const sc = 1 - k * 0.3;
+    ctx.save();
+    ctx.globalAlpha = 0.4 + 0.6 * Math.sin(k * Math.PI);
+    ctx.fillStyle = i % 2 ? "#fff3c4" : "#ffffff";
+    ctx.translate(0, ay);
+    ctx.scale(sc, sc);
+    ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(8, 2); ctx.lineTo(3, 2); ctx.lineTo(3, 7); ctx.lineTo(-3, 7); ctx.lineTo(-3, 2); ctx.lineTo(-8, 2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // табличка над трамплином
+  ctx.fillStyle = "rgba(255,255,255,.92)";
+  rr(ctx, -26, -72, 52, 15, 7); ctx.fill();
+  tinyLabel(ctx, "ТРАМПЛИН", 0, -64.5, "#d6336c", 8);
+  ctx.restore();
+}
+function drawCoin(ctx, x, y, s, t) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(s, s);
+  const w = Math.abs(Math.cos(t * 3)) * 0.7 + 0.3;
+  ctx.scale(w, 1);
+  const g = ctx.createRadialGradient(-3, -3, 1, 0, 0, 11);
+  g.addColorStop(0, "#fff6dc"); g.addColorStop(0.6, "#f3c978"); g.addColorStop(1, "#d9a24a");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.stroke();
+  drawStar(ctx, 0, 0, 5.5, "#fff8ea");
+  ctx.restore();
+}
+function drawSnowflakeIcon(ctx, x, y, r, filled) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = filled ? "#dd89ab" : "rgba(255,255,255,.7)";
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i < 6; i++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.6); ctx.lineTo(r * 0.25, -r * 0.8); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function SkiGame() { this.reset(); }
+SkiGame.prototype.reset = function () {
+  this.state = "intro"; // intro | play | over
+  this.lane = 0;
+  this.target = 0;
+  this.lean = 0;
+  this.dist = 0;         // метры
+  this.speed = 0.42;     // z в секунду
+  this.hearts = 3;
+  this.invuln = 0;
+  this.wobble = 0;
+  this.air = 0;          // 0..1 прогресс прыжка
+  this.airborne = false;
+  this.objects = [];
+  this.spawnIn = 0.6;
+  this.sideScroll = 0;
+  this.score = 0;
+  this.nextMark = 300;
+  this.banner = null;
+  this.tracks = [];
+  this.collected = 0;
+  this.jumps = 0;
+  this.run = 1;
+  this.keys = { l: false, r: false };
+  this.puffs = [];
+};
+SkiGame.prototype.spawn = function () {
+  const r = Math.random();
+  const lane = (Math.random() * 1.7) - 0.85;
+  if (r < 0.16) {
+    this.objects.push({ type: "ramp", lane: lane * 0.8, z: SKI_ZMAX, done: false });
+    // звёздочки над/после трамплина
+    for (let i = 1; i <= 3; i++) this.objects.push({ type: "coin", lane: lane * 0.8, z: SKI_ZMAX + i * 0.07, done: false, air: true, value: 25 });
+  } else if (r < 0.55) {
+    const kinds = ["pine", "drift", "snowman"];
+    this.objects.push({ type: kinds[Math.floor(Math.random() * kinds.length)], lane: lane, z: SKI_ZMAX, done: false });
+    if (Math.random() < 0.5) {
+      const l2 = lane > 0 ? lane - 0.9 : lane + 0.9;
+      this.objects.push({ type: kinds[Math.floor(Math.random() * kinds.length)], lane: Math.max(-0.9, Math.min(0.9, l2)), z: SKI_ZMAX + 0.05, done: false });
+    }
+  } else {
+    // дорожка капризиков по дуге
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    for (let i = 0; i < 5; i++) {
+      const l = Math.sin(i / 4 * Math.PI) * 0.6 * dir + lane * 0.3;
+      this.objects.push({ type: "coin", lane: Math.max(-0.9, Math.min(0.9, l)), z: SKI_ZMAX + i * 0.06, done: false, value: 15 });
+    }
+  }
+};
+SkiGame.prototype.start = function () {
+  if (this.state === "intro") this.state = "play";
+};
+SkiGame.prototype.update = function (dt) {
+  this.puffs = this.puffs.filter(function (p) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.age < 0.6; });
+  if (this.banner) { this.banner.age += dt; if (this.banner.age > 2.4) this.banner = null; }
+  if (this.state !== "play") return;
+  const kSpeed = 1 + Math.min(0.9, this.dist / 900);
+  this.speed = 0.42 * kSpeed;
+  if (!this.airborne) this.dist += this.speed * dt * 120; else this.dist += this.speed * dt * 120;
+  this.sideScroll += dt;
+
+  if (this.keys.l) this.target -= 1.6 * dt;
+  if (this.keys.r) this.target += 1.6 * dt;
+  this.target = Math.max(-0.95, Math.min(0.95, this.target));
+  const prev = this.lane;
+  this.lane += (this.target - this.lane) * Math.min(1, dt * 9);
+  this.lean += ((this.lane - prev) / Math.max(dt, 0.001) * 0.25 - this.lean) * Math.min(1, dt * 8);
+  this.lean = Math.max(-1, Math.min(1, this.lean));
+
+  if (this.invuln > 0) this.invuln -= dt;
+  if (this.wobble > 0) this.wobble -= dt;
+
+  if (this.airborne) {
+    this.air += dt / 1.15;
+    if (this.air >= 1) {
+      this.air = 0; this.airborne = false;
+      this.puff(8);
+    }
+  }
+  // след лыж
+  if (!this.airborne) {
+    this.tracks.push({ x: skiScreenX(this.lane, 0), y: SKI_PLAYER_Y + 10, age: 0 });
+  }
+  // старые точки следа уезжают вниз, к камере, и слегка расходятся в перспективе
+  this.tracks.forEach(function (tr) {
+    tr.age += dt;
+    const k = 1 + (tr.y - SKI_PLAYER_Y) / 120;
+    tr.y += 150 * this.speed / 0.42 * dt * k;
+    tr.x = W / 2 + (tr.x - W / 2) * (1 + 0.55 * dt * k);
+  }, this);
+  this.tracks = this.tracks.filter(function (tr) { return tr.y < H + 30; });
+
+  this.spawnIn -= dt;
+  if (this.spawnIn <= 0) {
+    this.spawn();
+    this.spawnIn = 0.75 + Math.random() * 0.55 - Math.min(0.35, this.dist / 3000);
+  }
+  const self = this;
+  this.objects.forEach(function (o) {
+    const pz = o.z;
+    o.z -= self.speed * dt;
+    if (o.done) return;
+    const crossed = pz >= 0 && o.z < 0.02;
+    const near = o.z < 0.06 && o.z > -0.05;
+    if (o.type === "coin") {
+      if (near && Math.abs(o.lane - self.lane) < 0.2) {
+        o.done = true;
+        const v = o.value || 15;
+        self.score += v; addBank(v); self.collected++;
+        const sx = skiScreenX(o.lane, Math.max(0, o.z)), sy = skiScreenY(Math.max(0, o.z)) - 30 - (self.airborne ? self.jumpHeight() : 0);
+        shared.toasts.push({ x: sx, y: sy - 20, text: "+" + v + " капризиков", sub: "", age: 0, life: 1.0 });
+        burst(sx, sy, "#f6d38f", 8);
+      }
+      return;
+    }
+    if (o.type === "ramp") {
+      if (crossed && Math.abs(o.lane - self.lane) < 0.3 && !self.airborne) {
+        o.done = true;
+        self.airborne = true; self.air = 0; self.jumps++;
+        const pts = 50;
+        self.score += pts; addBank(pts);
+        shared.toasts.push({ x: W / 2, y: 300, text: "Прыжок! +" + pts, sub: "Красивый полёт", age: 0, life: 1.4 });
+        burst(skiScreenX(self.lane, 0), SKI_PLAYER_Y - 20, "#f6d38f", 16);
+      }
+      return;
+    }
+    if (crossed && Math.abs(o.lane - self.lane) < 0.19 && !self.airborne && self.invuln <= 0) {
+      o.done = true;
+      self.hearts--;
+      self.invuln = 1.4;
+      self.wobble = 0.6;
+      self.puff(14);
+      shared.toasts.push({ x: W / 2, y: 320, text: "Мягкий сугроб!", sub: "Флакон цел, едем дальше", age: 0, life: 1.3 });
+      if (self.hearts <= 0) {
+        self.state = "over";
+        const bonus = Math.floor(self.dist / 10);
+        self.score += bonus; addBank(bonus);
+      }
+    }
+  });
+  this.objects = this.objects.filter(function (o) { return o.z > -0.25; });
+
+  if (this.dist >= this.nextMark) {
+    const bonus = 60;
+    this.score += bonus; addBank(bonus);
+    const ids = ITEMS.map(function (it) { return it.id; });
+    this.banner = { age: 0, m: this.nextMark, item: ids[Math.floor(this.nextMark / 300 - 1) % ids.length], bonus: bonus };
+    this.nextMark += 300;
+  }
+};
+SkiGame.prototype.jumpHeight = function () {
+  if (!this.airborne) return 0;
+  return Math.sin(Math.PI * this.air) * 110;
+};
+SkiGame.prototype.puff = function (n) {
+  const x = skiScreenX(this.lane, 0);
+  for (let i = 0; i < n; i++) {
+    this.puffs.push({ x: x + (Math.random() - 0.5) * 20, y: SKI_PLAYER_Y + 4, vx: (Math.random() - 0.5) * 170, vy: 40 + Math.random() * 110, age: 0, r: 3 + Math.random() * 5 });
+  }
+};
+SkiGame.prototype.drawWorld = function (ctx, t) {
+  // небо заката
+  const sky = ctx.createLinearGradient(0, 0, 0, SKI_HORIZON + 30);
+  sky.addColorStop(0, "#f9d3e6");
+  sky.addColorStop(0.6, "#f8dccf");
+  sky.addColorStop(1, "#fbe9d8");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, SKI_HORIZON + 30);
+  const sun = ctx.createRadialGradient(W * 0.68, SKI_HORIZON - 30, 4, W * 0.68, SKI_HORIZON - 30, 70);
+  sun.addColorStop(0, "rgba(255,240,210,.95)");
+  sun.addColorStop(1, "rgba(255,240,210,0)");
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, W, SKI_HORIZON + 30);
+  cloudsBack.forEach(function (c, i) {
+    if (i > 2) return;
+    const x = ((c.x + t * c.v) % (W + 120)) - 60;
+    cloudShape(ctx, x, 40 + i * 34, c.s * 0.8, "#ffffff", 0.6);
+  });
+  // дальние горы
+  const peaks = [[-20, 70, 120], [70, 40, 150], [180, 62, 140], [280, 36, 160], [370, 72, 120]];
+  peaks.forEach(function (p, i) {
+    ctx.fillStyle = i % 2 ? "#e6cbe6" : "#efd6ec";
+    ctx.beginPath();
+    ctx.moveTo(p[0] - p[2] / 2, SKI_HORIZON + 6);
+    ctx.lineTo(p[0], SKI_HORIZON + 6 - p[1]);
+    ctx.lineTo(p[0] + p[2] / 2, SKI_HORIZON + 6);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.beginPath();
+    ctx.moveTo(p[0], SKI_HORIZON + 6 - p[1]);
+    ctx.lineTo(p[0] + 14, SKI_HORIZON + 6 - p[1] + 18);
+    ctx.lineTo(p[0] + 5, SKI_HORIZON + 6 - p[1] + 13);
+    ctx.lineTo(p[0] - 6, SKI_HORIZON + 6 - p[1] + 20);
+    ctx.lineTo(p[0] - 14, SKI_HORIZON + 6 - p[1] + 16);
+    ctx.closePath(); ctx.fill();
+  });
+  // снежный склон
+  const snow = ctx.createLinearGradient(0, SKI_HORIZON, 0, H);
+  snow.addColorStop(0, "#fdf3f8");
+  snow.addColorStop(1, "#f6e6f2");
+  ctx.fillStyle = snow;
+  ctx.fillRect(0, SKI_HORIZON - 2, W, H - SKI_HORIZON + 2);
+  // мягкий переход от подножия гор к снегу — без горизонтальной полосы
+  const fade = ctx.createLinearGradient(0, SKI_HORIZON - 2, 0, SKI_HORIZON + 26);
+  fade.addColorStop(0, "rgba(251,233,216,.55)");
+  fade.addColorStop(1, "rgba(251,233,216,0)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, SKI_HORIZON - 2, W, 28);
+  // края трассы
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - skiHalfW(SKI_ZMAX) * 1.05, skiScreenY(SKI_ZMAX));
+  ctx.lineTo(W / 2 + skiHalfW(SKI_ZMAX) * 1.05, skiScreenY(SKI_ZMAX));
+  ctx.lineTo(W / 2 + skiHalfW(0) * 1.25, H);
+  ctx.lineTo(W / 2 - skiHalfW(0) * 1.25, H);
+  ctx.closePath(); ctx.fill();
+
+  // боковые маркеры: ёлки и флажки, бегущие навстречу
+  const rows = 9;
+  for (let i = rows; i >= 0; i--) {
+    // вычитаем прокрутку: z уменьшается → ёлки и флажки едут от горизонта ВНИЗ, навстречу камере
+    const span = (rows + 1) / rows;
+    let z = (i / rows) - ((this.sideScroll * this.speed * 0.9) % span);
+    z = ((z % span) + span) % span;
+    if (z > SKI_ZMAX) continue;
+    const s = skiProj(z) * 1.25;
+    const y = skiScreenY(z);
+    const hw = skiHalfW(z);
+    drawPine(ctx, W / 2 - hw * 1.35 - 10 * s, y, s * 0.9);
+    drawPine(ctx, W / 2 + hw * 1.35 + 10 * s, y, s * 0.9);
+    if (i % 2 === 0) {
+      drawFlag(ctx, W / 2 - hw * 1.08, y, s, -1);
+      drawFlag(ctx, W / 2 + hw * 1.08, y, s, 1);
+    }
+  }
+  // линии скорости
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,.55)";
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 8; i++) {
+    let z = ((i / 8) - this.sideScroll * this.speed * 1.4) % 1;
+    if (z < 0) z += 1;
+    const y = skiScreenY(z * SKI_ZMAX);
+    const s = skiProj(z * SKI_ZMAX);
+    const side = i % 2 ? 1 : -1;
+    const x = W / 2 + side * skiHalfW(z * SKI_ZMAX) * (0.55 + (i % 3) * 0.15);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + side * 2 * s, y + 26 * s); ctx.stroke();
+  }
+  ctx.restore();
+};
+SkiGame.prototype.draw = function (ctx) {
+  const t = shared.time;
+  this.drawWorld(ctx, t);
+
+  // следы лыж — тянутся СЗАДИ флакона вниз, к нижнему краю экрана
+  ctx.save();
+  ctx.lineCap = "round";
+  for (let i = 1; i < this.tracks.length; i++) {
+    const a = this.tracks[i - 1], b = this.tracks[i];
+    const fade = Math.max(0, 1 - (b.y - SKI_PLAYER_Y) / (H - SKI_PLAYER_Y + 20));
+    const wide = 1 + (b.y - SKI_PLAYER_Y) / 160;
+    [-1, 1].forEach(function (s) {
+      ctx.strokeStyle = "rgba(176,140,190," + (0.55 * fade) + ")";
+      ctx.lineWidth = 2.2 * wide;
+      ctx.beginPath();
+      ctx.moveTo(a.x + s * 10, a.y);
+      ctx.lineTo(b.x + s * 10 * wide, b.y);
+      ctx.stroke();
+    });
+  }
+  ctx.restore();
+
+  // объекты от дальних к ближним
+  const objs = this.objects.slice().sort(function (a, b) { return b.z - a.z; });
+  const px = skiScreenX(this.lane, 0);
+  const jh = this.jumpHeight();
+  let playerDrawn = false;
+  const self = this;
+  const drawPlayer = function () {
+    // тень
+    ctx.save();
+    ctx.fillStyle = "rgba(120,90,130," + (0.22 - jh / 900) + ")";
+    ctx.beginPath(); ctx.ellipse(px, SKI_PLAYER_Y + 2, 23 - jh * 0.08, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    const wob = self.wobble > 0 ? Math.sin(self.wobble * 40) * 0.6 : 0;
+    drawSkiBottle(ctx, px, SKI_PLAYER_Y - jh, 1, self.lean + wob, self.airborne, t, self.invuln > 0);
+  };
+  objs.forEach(function (o) {
+    if (o.z < -0.02 && !playerDrawn) { drawPlayer(); playerDrawn = true; }
+    if (o.done && o.type !== "ramp") return;
+    const z = o.z;
+    if (z < -0.2) return;
+    const s = skiProj(Math.max(0, z)) * 1.15;
+    const x = skiScreenX(o.lane, Math.max(-0.1, z));
+    const y = skiScreenY(Math.max(-0.1, z));
+    if (o.type === "pine") drawPine(ctx, x, y, s);
+    else if (o.type === "drift") drawDrift(ctx, x, y, s);
+    else if (o.type === "snowman") drawSnowman(ctx, x, y, s);
+    else if (o.type === "ramp") drawRamp(ctx, x, y, s * 1.2, t);
+    else if (o.type === "coin" && !o.done) {
+      const lift = o.air ? 46 * s : 22 * s;
+      drawCoin(ctx, x, y - lift, s * 1.1, t + o.z * 3);
+    }
+  });
+  if (!playerDrawn) drawPlayer();
+
+  // снежные облачка
+  this.puffs.forEach(function (p) {
+    ctx.save();
+    ctx.globalAlpha = 1 - p.age / 0.6;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // HUD
+  hudPill(ctx, 12, 22, Math.floor(this.dist) + " м");
+  hudPill(ctx, W - 12, 22, "Очки " + this.score, true);
+  ctx.save();
+  for (let i = 0; i < 3; i++) drawSnowflakeIcon(ctx, W / 2 - 18 + i * 18, 22, 7, i < this.hearts);
+  ctx.restore();
+
+  if (this.banner) {
+    const k = this.banner.age;
+    ctx.save();
+    ctx.globalAlpha = k < 2 ? 1 : 1 - (k - 2) / 0.4;
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    rr(ctx, 40, 48, W - 80, 58, 14); ctx.fill();
+    ctx.strokeStyle = "rgba(231,165,90,.7)"; ctx.stroke();
+    drawItem(ctx, this.banner.item, 72, 77, 42);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#b07a2e"; ctx.font = "700 10px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+    ctx.fillText("ОТМЕТКА " + this.banner.m + " М · +" + this.banner.bonus, 100, 66);
+    ctx.fillStyle = "#474a51"; ctx.font = "700 13px -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+    ctx.fillText("Товар заезда: " + ITEM_BY_ID[this.banner.item].name, 100, 84);
+    ctx.restore();
+  }
+
+  if (this.state === "intro") {
+    overlayCard(ctx, "Лыжный спуск", [
+      "Ведите пальцем или мышью влево-вправо.",
+      "Объезжайте ёлки, сугробы и снеговиков,",
+      "прыгайте с золотых трамплинов",
+      "и собирайте капризики.",
+    ], "Нажмите, чтобы начать", null);
+  } else if (this.state === "over") {
+    overlayCard(ctx, "Спуск завершён", [
+      "Дистанция: " + Math.floor(this.dist) + " м · прыжков: " + this.jumps,
+      "Собрано капризиков: " + this.collected,
+      "Очки заезда: " + this.score,
+    ], "Кнопки ниже: «Ещё спуск» или «← Игры»", this.banner ? this.banner.item : "irle_spray", "ТОВАР ЗАЕЗДА");
+  }
+};
+
+/* =====================================================================
+   УПРАВЛЕНИЕ И ЦИКЛ
+   ===================================================================== */
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+let mode = "bubbles";
+let screen = "splash"; // splash | menu | game
+const bubbles = new BubbleGame();
+const pinball = new PinballGame();
+const ski = new SkiGame();
+
+/* Телефон или ПК: смотрим на ширину окна (внутри блока на сайте — на ширину блока) */
+function isDesktop() { return (window.innerWidth || document.documentElement.clientWidth) >= 768; }
+
+function applyFieldWidth() {
+  const desk = isDesktop();
+  document.body.classList.toggle("isDesktop", desk);
+  const newW = desk ? 540 : 360;
+  if (newW === W) return;
+  const k = newW / W;
+  W = newW;
+  COLS = desk ? 13 : 10;
+  BR = W / (COLS * 2);
+  ROW_H = BR * Math.sqrt(3);
+  PAD_W = desk ? 112 : 84;
+  if (bubbles.flying) bubbles.flying.x *= k;
+  bubbles.launcher.x = W / 2;
+  bubbles.reset(bubbles.wave);
+  pinball.layout();
+  pinball.paddle.x *= k; pinball.paddle.tx *= k;
+  pinball.ball.x *= k;
+}
+
+function resize() {
+  applyFieldWidth();
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const cssW = canvas.clientWidth || W;
+  const cssH = cssW * H / W;
+  canvas.style.height = cssH + "px";
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  reportHeight();
+}
+window.addEventListener("resize", resize);
+
+/* Сообщаем родительской странице точную высоту, чтобы блок на сайте был без пустот */
+function reportHeight() {
+  if (window.parent === window) return;
+  const app = document.querySelector(".app");
+  const hgt = Math.ceil(app.getBoundingClientRect().height + parseFloat(getComputedStyle(document.body).paddingTop) + parseFloat(getComputedStyle(document.body).paddingBottom));
+  try { window.parent.postMessage({ kaprizArcadeHeight: hgt, screen: screen }, "*"); } catch (e) {}
+}
+if (window.parent !== window) {
+  document.body.style.minHeight = "0";
+  window.addEventListener("load", function () {
+    reportHeight();
+    new ResizeObserver(reportHeight).observe(document.querySelector(".app"));
+  });
+}
+
+function toLogical(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+}
+function skiSteer(x) {
+  // x экрана -> желаемая полоса с учётом ширины трассы у игрока
+  const lane = (x - W / 2) / (skiHalfW(0) * 0.95);
+  ski.target = Math.max(-0.95, Math.min(0.95, lane));
+}
+
+let pointerDown = false;
+canvas.addEventListener("pointerdown", function (e) {
+  e.preventDefault();
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  pointerDown = true;
+  const p = toLogical(e);
+  if (mode === "bubbles") {
+    if (bubbles.state === "intro") { bubbles.state = "play"; return; }
+    if (bubbles.state === "clear") { bubbles.reset(bubbles.wave + 1); bubbles.state = "play"; return; }
+    if (bubbles.state === "over") { bubbles.reset(1); bubbles.state = "play"; return; }
+    bubbles.aiming = true;
+    bubbles.setAim(p.x, p.y);
+  } else if (mode === "pinball") {
+    pinball.paddle.tx = p.x;
+    if (pinball.state !== "play") pinball.launch();
+  } else if (mode === "tama") {
+    if (pet.qrOpen) pet.qrOpen = false;
+  } else if (mode === "ski") {
+    if (ski.state === "intro") { ski.start(); skiSteer(p.x); return; }
+    if (ski.state === "over") return;
+    skiSteer(p.x);
+  }
+});
+canvas.addEventListener("pointermove", function (e) {
+  const p = toLogical(e);
+  if (mode === "bubbles") {
+    if (bubbles.state !== "play") return;
+    if (pointerDown || e.pointerType === "mouse") {
+      bubbles.aiming = true;
+      bubbles.setAim(p.x, p.y);
+    }
+  } else if (mode === "pinball") {
+    if (pointerDown || e.pointerType === "mouse") pinball.paddle.tx = p.x;
+  } else if (mode === "ski") {
+    if (ski.state !== "play") return;
+    if (pointerDown || e.pointerType === "mouse") skiSteer(p.x);
+  }
+});
+function pointerEnd(e) {
+  if (!pointerDown) return;
+  pointerDown = false;
+  if (mode === "bubbles" && bubbles.aiming) {
+    bubbles.shoot();
+    bubbles.aiming = e.pointerType === "mouse";
+  }
+}
+canvas.addEventListener("pointerup", pointerEnd);
+canvas.addEventListener("pointercancel", function () { pointerDown = false; bubbles.aiming = false; });
+canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+window.addEventListener("keydown", function (e) {
+  if (screen !== "game") return;
+  const k = e.key;
+  if (["ArrowLeft", "ArrowRight", " ", "ArrowUp", "a", "d", "A", "D", "ф", "в"].indexOf(k) >= 0) e.preventDefault();
+  if (mode === "bubbles") {
+    if (bubbles.state !== "play") {
+      if (k === " " || k === "Enter") {
+        if (bubbles.state === "clear") bubbles.reset(bubbles.wave + 1);
+        else if (bubbles.state === "over") bubbles.reset(1);
+        bubbles.state = "play";
+      }
+      return;
+    }
+    bubbles.aiming = true;
+    if (k === "ArrowLeft") bubbles.aim = Math.max(-Math.PI + 0.18, bubbles.aim - 0.06);
+    if (k === "ArrowRight") bubbles.aim = Math.min(-0.18, bubbles.aim + 0.06);
+    if (k === " " || k === "ArrowUp") bubbles.shoot();
+  } else if (mode === "pinball") {
+    if (k === "ArrowLeft") pinball.keys.l = true;
+    if (k === "ArrowRight") pinball.keys.r = true;
+    if (k === " " || k === "ArrowUp" || k === "Enter") pinball.launch();
+  } else if (mode === "ski") {
+    if (ski.state === "intro" && (k === " " || k === "Enter")) { ski.start(); return; }
+    if (k === "ArrowLeft" || k === "a" || k === "A" || k === "ф") ski.keys.l = true;
+    if (k === "ArrowRight" || k === "d" || k === "D" || k === "в") ski.keys.r = true;
+  }
+});
+window.addEventListener("keyup", function (e) {
+  const k = e.key;
+  if (k === "ArrowLeft") pinball.keys.l = false;
+  if (k === "ArrowRight") pinball.keys.r = false;
+  if (k === "ArrowLeft" || k === "a" || k === "A" || k === "ф") ski.keys.l = false;
+  if (k === "ArrowRight" || k === "d" || k === "D" || k === "в") ski.keys.r = false;
+});
+
+
+/* ===== QR-код: компактный кодировщик (версии 1–3, байтовый режим, уровень M) ===== */
+function qrEncode(text) {
+  const bytes = [];
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 128) bytes.push(c);
+    else { const e = unescape(encodeURIComponent(text)); bytes.length = 0; for (let k = 0; k < e.length; k++) bytes.push(e.charCodeAt(k)); break; }
+  }
+  // [версия, всего кодовых слов, слов данных, блоков]
+  const VERS = [[1, 26, 16, 1], [2, 44, 28, 1], [3, 70, 44, 1]];
+  let V = null;
+  for (let i = 0; i < VERS.length; i++) { if (bytes.length + 2 <= VERS[i][2]) { V = VERS[i]; break; } }
+  if (!V) throw new Error("QR: строка слишком длинная");
+  const ver = V[0], total = V[1], dataCw = V[2];
+  const bits = [];
+  function put(val, n) { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+  put(4, 4); put(bytes.length, 8);
+  bytes.forEach(function (b) { put(b, 8); });
+  const cap = dataCw * 8;
+  for (let i = 0; i < 4 && bits.length < cap; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let k = 0; k < 8; k++) b = (b << 1) | bits[i + k]; data.push(b); }
+  for (let p = 0; data.length < dataCw; p++) data.push(p % 2 ? 0x11 : 0xEC);
+  // GF(256)
+  const EXP = new Array(512), LOG = new Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  function mul(a, b) { return (a && b) ? EXP[LOG[a] + LOG[b]] : 0; }
+  const ecLen = total - dataCw;
+  let gen = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const ng = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { ng[j] ^= gen[j]; ng[j + 1] ^= mul(gen[j], EXP[i]); }
+    gen = ng;
+  }
+  const res = data.concat(new Array(ecLen).fill(0));
+  for (let i = 0; i < data.length; i++) {
+    const f = res[i];
+    if (!f) continue;
+    for (let j = 0; j < gen.length; j++) res[i + j] ^= mul(gen[j], f);
+  }
+  const code = data.concat(res.slice(data.length));
+  // матрица
+  const size = 17 + 4 * ver;
+  const m = [], fn = [];
+  for (let r = 0; r < size; r++) { m.push(new Array(size).fill(0)); fn.push(new Array(size).fill(false)); }
+  function setF(r, c, v) { if (r >= 0 && c >= 0 && r < size && c < size) { m[r][c] = v ? 1 : 0; fn[r][c] = true; } }
+  function finder(r0, c0) {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const rr_ = r0 + r, cc = c0 + c;
+      const on = (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+      setF(rr_, cc, on);
+    }
+  }
+  finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+  for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+  if (ver >= 2) {
+    const a = size - 7;
+    for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) setF(a + r, a + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+  }
+  // резерв под формат
+  for (let i = 0; i < 9; i++) { if (!fn[8][i]) setF(8, i, 0); if (!fn[i][8]) setF(i, 8, 0); }
+  for (let i = 0; i < 8; i++) { setF(8, size - 1 - i, 0); setF(size - 1 - i, 8, 0); }
+  setF(size - 8, 8, 1); // тёмный модуль
+  // данные зигзагом
+  const dbits = [];
+  code.forEach(function (b) { for (let i = 7; i >= 0; i--) dbits.push((b >> i) & 1); });
+  let bi = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) {
+      for (let j = 0; j < 2; j++) {
+        const c = right - j;
+        const upward = ((right + 1) & 2) === 0;
+        const r = upward ? size - 1 - vert : vert;
+        if (!fn[r][c]) { m[r][c] = bi < dbits.length ? dbits[bi] : 0; bi++; }
+      }
+    }
+  }
+  function maskFn(k, r, c) {
+    switch (k) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return (r * c) % 2 + (r * c) % 3 === 0;
+      case 6: return ((r * c) % 2 + (r * c) % 3) % 2 === 0;
+      default: return ((r + c) % 2 + (r * c) % 3) % 2 === 0;
+    }
+  }
+  function formatBits(mask) {
+    const d = (0 << 3) | mask; // уровень M = 00
+    let rem = d;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    return ((d << 10) | rem) ^ 0x5412;
+  }
+  function drawFormat(mm, mask) {
+    const f = formatBits(mask);
+    const bit = function (i) { return ((f >> i) & 1) === 1; };
+    for (let i = 0; i <= 5; i++) mm[i][8] = bit(i) ? 1 : 0;
+    mm[7][8] = bit(6) ? 1 : 0;
+    mm[8][8] = bit(7) ? 1 : 0;
+    mm[8][7] = bit(8) ? 1 : 0;
+    for (let i = 9; i < 15; i++) mm[8][14 - i] = bit(i) ? 1 : 0;
+    for (let i = 0; i < 8; i++) mm[8][size - 1 - i] = bit(i) ? 1 : 0;
+    for (let i = 8; i < 15; i++) mm[size - 15 + i][8] = bit(i) ? 1 : 0;
+    mm[size - 8][8] = 1;
+  }
+  function penalty(mm) {
+    let p = 0;
+    const N = size;
+    function line(get) {
+      for (let a = 0; a < N; a++) {
+        let run = 1;
+        for (let b = 1; b < N; b++) {
+          if (get(a, b) === get(a, b - 1)) { run++; if (run === 5) p += 3; else if (run > 5) p += 1; }
+          else run = 1;
+        }
+      }
+    }
+    line(function (a, b) { return mm[a][b]; });
+    line(function (a, b) { return mm[b][a]; });
+    for (let r = 0; r < N - 1; r++) for (let c = 0; c < N - 1; c++) {
+      const v = mm[r][c];
+      if (v === mm[r][c + 1] && v === mm[r + 1][c] && v === mm[r + 1][c + 1]) p += 3;
+    }
+    const pat1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    function scan(get) {
+      for (let a = 0; a < N; a++) for (let b = 0; b + 11 <= N; b++) {
+        let ok1 = true, ok2 = true;
+        for (let k = 0; k < 11; k++) { const v = get(a, b + k); if (v !== pat1[k]) ok1 = false; if (v !== pat2[k]) ok2 = false; }
+        if (ok1) p += 40; if (ok2) p += 40;
+      }
+    }
+    scan(function (a, b) { return mm[a][b]; });
+    scan(function (a, b) { return mm[b][a]; });
+    let dark = 0;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) dark += mm[r][c];
+    const pct = dark * 100 / (N * N);
+    p += Math.floor(Math.abs(pct - 50) / 5) * 10;
+    return p;
+  }
+  let best = null, bestP = Infinity, bestMask = 0;
+  for (let k = 0; k < 8; k++) {
+    const mm = m.map(function (row) { return row.slice(); });
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (!fn[r][c] && maskFn(k, r, c)) mm[r][c] ^= 1;
+    drawFormat(mm, k);
+    const p = penalty(mm);
+    if (p < bestP) { bestP = p; best = mm; bestMask = k; }
+  }
+  return { size: size, modules: best, version: ver, mask: bestMask };
+}
+function drawQr(ctx, text, x, y, px, dark) {
+  const q = qrEncode(text);
+  const quiet = 4, n = q.size + quiet * 2;
+  const cell = px / n;
+  ctx.save();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x, y, px, px);
+  ctx.fillStyle = dark || "#3d2a36";
+  for (let r = 0; r < q.size; r++) for (let c = 0; c < q.size; c++) {
+    if (q.modules[r][c]) ctx.fillRect(Math.round(x + (c + quiet) * cell), Math.round(y + (r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
+  }
+  ctx.restore();
+  return q;
+}
+
+
+/* =====================================================================
+   ТАМАГОЧИ «КАПРИЗИК» — питомец, от которого зависит срок скидки
+   ===================================================================== */
+const TAMA_KEY = "kapriz_tamagotchi_v1";
+const TAMA_DAY = 24 * 3600 * 1000;
+const TAMA_OUTFITS = ["Без аксессуара", "Розовый бантик", "Золотая корона", "Уютный шарфик", "Стильные очки"];
+const pet = {
+  clean: 80, food: 80, care: 80,
+  outfit: 0,
+  lastSeen: Date.now(),
+  expiresAt: 0,        // когда скидка сгорит по сроку
+  suspended: false,    // закапризничал → скидку надо вернуть уходом или игрой
+  caredSinceSuspend: false,
+  suspendBank: 0,      // копилка на момент, когда питомец закапризничал
+  welcomed: false,
+  anim: null,          // {kind, t}
+  bubbleFx: [],
+  msg: "",
+  msgT: 0,
+  qrOpen: false,
+};
+function petJoy() { return (pet.clean + pet.food + pet.care) / 3; }
+function petMood() { const j = petJoy(); return j >= 70 ? "happy" : j >= 40 ? "neutral" : "moody"; }
+function petSave() {
+  try {
+    localStorage.setItem(TAMA_KEY, JSON.stringify({
+      clean: pet.clean, food: pet.food, care: pet.care, outfit: pet.outfit, lastSeen: Date.now(),
+      expiresAt: pet.expiresAt, suspended: pet.suspended, suspendBank: pet.suspendBank, caredSinceSuspend: pet.caredSinceSuspend, welcomed: pet.welcomed,
+    }));
+  } catch (e) {}
+}
+function petLoad() {
+  try {
+    const raw = localStorage.getItem(TAMA_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    ["clean", "food", "care", "outfit", "expiresAt", "suspendBank"].forEach(function (k) { if (typeof s[k] === "number") pet[k] = s[k]; });
+    pet.suspended = !!s.suspended; pet.caredSinceSuspend = !!s.caredSinceSuspend; pet.welcomed = !!s.welcomed;
+    if (typeof s.lastSeen === "number") {
+      const days = Math.max(0, (Date.now() - s.lastSeen) / TAMA_DAY);
+      petDecay(days * 30);
+    }
+  } catch (e) {}
+}
+function petDecay(amount) {
+  pet.clean = Math.max(0, pet.clean - amount);
+  pet.food = Math.max(0, pet.food - amount * 1.1);
+  pet.care = Math.max(0, pet.care - amount * 0.9);
+  petCheckMood();
+}
+function currentReward() {
+  let r = null;
+  REWARDS.forEach(function (x) { if (shared.bank >= x.at) r = x; });
+  return r;
+}
+function petCheckMood() {
+  if (petJoy() < 40 && !pet.suspended && currentReward()) {
+    pet.suspended = true;
+    pet.suspendBank = shared.bank;
+    pet.caredSinceSuspend = false;
+  }
+}
+/* статус скидки */
+function discountStatus() {
+  const r = currentReward();
+  const joy = petJoy();
+  if (!r) return { state: "none", reward: null };
+  if (pet.suspended) {
+    // снова активируется, если питомец доволен И человек снова поиграл (заработал новые капризики)
+    if (joy >= 40 && (shared.bank > pet.suspendBank || pet.caredSinceSuspend)) {
+      pet.suspended = false;
+      pet.expiresAt = Date.now() + 7 * TAMA_DAY;
+      petSave();
+    } else return { state: "moody", reward: r, joyOk: joy >= 40 };
+  }
+  if (!pet.expiresAt) pet.expiresAt = Date.now() + 7 * TAMA_DAY;
+  if (Date.now() > pet.expiresAt) return { state: "expired", reward: r };
+  const days = Math.max(1, Math.ceil((pet.expiresAt - Date.now()) / TAMA_DAY));
+  return { state: "active", reward: r, days: days };
+}
+function petSay(t) { pet.msg = t; pet.msgT = 2.2; }
+function petCare(kind) {
+  pet.qrOpen = false;
+  const wasSuspended = pet.suspended;
+  if (kind === "bath") { pet.clean = Math.min(100, pet.clean + 25); pet.anim = { kind: "bath", t: 0 }; }
+  else if (kind === "feed") { pet.food = Math.min(100, pet.food + 25); pet.anim = { kind: "feed", t: 0 }; }
+  else if (kind === "brush") { pet.care = Math.min(100, pet.care + 25); pet.anim = { kind: "brush", t: 0 }; }
+  else if (kind === "outfit") { pet.outfit = (pet.outfit + 1) % TAMA_OUTFITS.length; pet.care = Math.min(100, pet.care + 8); pet.anim = { kind: "outfit", t: 0 }; }
+  if (pet.suspended) pet.caredSinceSuspend = true;
+  let bonus = 0;
+  if (!pet.welcomed) { pet.welcomed = true; bonus = 10; }
+  else bonus = 2;
+  addBank(bonus);
+  const st = discountStatus();
+  if (st.state === "active" || st.state === "expired") {
+    pet.expiresAt = Date.now() + 7 * TAMA_DAY; // уход продлевает скидку на неделю
+  }
+  const names = { bath: "Капризик чистый и блестит!", feed: "Ням-ням! Вкусняшка от «Каприз»", brush: "Шёрстка как шёлк!", outfit: "Новый образ: " + TAMA_OUTFITS[pet.outfit] };
+  let text = names[kind] + " · +" + bonus + " капризиков";
+  if (wasSuspended && pet.suspended && petJoy() >= 40) text = "Капризик повеселел! Сыграй в мини-игру, чтобы вернуть скидку";
+  else if (st.state === "active" || st.state === "expired") text += " · скидка продлена на 7 дн.";
+  petSay(text);
+  petSave();
+  petSyncUi();
+}
+function petDemoDay() {
+  pet.qrOpen = false;
+  petDecay(30);
+  if (pet.expiresAt) pet.expiresAt -= TAMA_DAY;
+  pet.anim = { kind: "day", t: 0 };
+  petSay(petJoy() < 40 ? "Прошёл день без ухода — Капризик закапризничал!" : "Прошёл день: радость снизилась на ~30%");
+  petSave();
+  petSyncUi();
+}
+
+/* ---------- рисование питомца ---------- */
+function drawHeart(ctx, x, y, s, color) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, 4);
+  ctx.bezierCurveTo(-8, -2, -5, -9, 0, -4);
+  ctx.bezierCurveTo(5, -9, 8, -2, 0, 4);
+  ctx.fill(); ctx.restore();
+}
+function drawKaprizik(ctx, cx, cy, t, mood, outfit, anim) {
+  if (spriteReady("tamagotchi_pet")) {
+    const img = spriteImages.tamagotchi_pet;
+    const h = 190, w = img.naturalWidth * (h / img.naturalHeight);
+    ctx.drawImage(img, cx - w / 2, cy - h + 60, w, h);
+    return;
+  }
+  const breath = Math.sin(t * 2.2) * 2;
+  const blink = (t % 3.6) < 0.14;
+  const happy = mood === "happy", moody = mood === "moody";
+  ctx.save();
+  ctx.translate(cx, cy + breath * 0.4);
+  // хвост
+  ctx.save();
+  ctx.translate(52, 30);
+  ctx.rotate(Math.sin(t * (happy ? 5 : 2)) * (moody ? 0.08 : 0.25) - 0.6);
+  ctx.strokeStyle = "#f6c4d8"; ctx.lineWidth = 16; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(26, -6, 30, -34); ctx.stroke();
+  ctx.strokeStyle = "#fde3ee"; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(8, -8); ctx.quadraticCurveTo(22, -14, 26, -30); ctx.stroke();
+  ctx.restore();
+  // тело
+  const body = ctx.createRadialGradient(-20, -10, 10, 0, 10, 90);
+  body.addColorStop(0, "#fff6ee"); body.addColorStop(0.7, "#fbe3d6"); body.addColorStop(1, "#f3cdbf");
+  ctx.fillStyle = body;
+  ctx.beginPath(); ctx.ellipse(0, 34, 58, 44 - breath * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+  // лапки
+  ctx.fillStyle = "#fff3ea";
+  ctx.beginPath(); ctx.ellipse(-24, 70, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(24, 70, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(200,140,150,.5)"; ctx.lineWidth = 1;
+  [-24, 24].forEach(function (lx) { [-5, 0, 5].forEach(function (d) { ctx.beginPath(); ctx.moveTo(lx + d, 72); ctx.lineTo(lx + d, 77); ctx.stroke(); }); });
+  // уши
+  [[-1, "#f7c9d8"], [1, "#f7c9d8"]].forEach(function (e) {
+    const s = e[0];
+    ctx.fillStyle = "#fbe3d6";
+    ctx.beginPath(); ctx.moveTo(s * 30, -62); ctx.lineTo(s * 52, -108 + (moody ? 10 : 0)); ctx.lineTo(s * 62, -52); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f4a9c4";
+    ctx.beginPath(); ctx.moveTo(s * 37, -64); ctx.lineTo(s * 51, -98 + (moody ? 9 : 0)); ctx.lineTo(s * 56, -58); ctx.closePath(); ctx.fill();
+  });
+  // голова с пушистым контуром
+  ctx.fillStyle = "#fdeee4";
+  ctx.beginPath();
+  const R = 62, bumps = 18;
+  for (let i = 0; i <= bumps * 2; i++) {
+    const a = i / (bumps * 2) * Math.PI * 2;
+    const rr_ = R + (i % 2 ? 4 : 0);
+    const px = Math.cos(a) * rr_ * 1.08, py = -28 + Math.sin(a) * rr_ * 0.92;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+  const hg = ctx.createRadialGradient(-18, -46, 8, 0, -28, 80);
+  hg.addColorStop(0, "#fff8f1"); hg.addColorStop(1, "#f9e2d6");
+  ctx.fillStyle = hg;
+  ctx.beginPath(); ctx.ellipse(0, -28, R * 1.05, R * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+  // чёлка
+  ctx.fillStyle = "#fbe6da";
+  ctx.beginPath(); ctx.moveTo(-14, -80); ctx.quadraticCurveTo(-4, -62, 2, -72); ctx.quadraticCurveTo(8, -60, 16, -80); ctx.closePath(); ctx.fill();
+  // щёчки
+  ctx.fillStyle = happy ? "rgba(240,140,175,.55)" : "rgba(240,150,180,.38)";
+  ctx.beginPath(); ctx.ellipse(-38, -14, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(38, -14, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+  // глаза
+  const eyeY = -32;
+  [-22, 22].forEach(function (ex) {
+    if (blink && !moody) {
+      ctx.strokeStyle = "#5a3d4a"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(ex, eyeY, 7, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      return;
+    }
+    if (moody) {
+      ctx.strokeStyle = "#5a3d4a"; ctx.lineWidth = 2.8; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ex - 8, eyeY - 2); ctx.quadraticCurveTo(ex, eyeY + 5, ex + 8, eyeY - 2); ctx.stroke();
+      return;
+    }
+    ctx.fillStyle = "#4a3340";
+    ctx.beginPath(); ctx.ellipse(ex, eyeY, 8, happy ? 10 : 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(ex - 2.5, eyeY - 3.5, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + 3, eyeY + 3, 1.5, 0, Math.PI * 2); ctx.fill();
+    if (happy) { drawStar(ctx, ex + 3, eyeY - 4, 2.4, "#fff4c8"); }
+  });
+  // бровки у капризного
+  if (moody) {
+    ctx.strokeStyle = "#8a5a6a"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-32, -50); ctx.lineTo(-14, -44); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(32, -50); ctx.lineTo(14, -44); ctx.stroke();
+  }
+  // носик и рот
+  ctx.fillStyle = "#e58aa8";
+  ctx.beginPath(); ctx.moveTo(-4, -18); ctx.lineTo(4, -18); ctx.lineTo(0, -13); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#7a5060"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+  const munch = anim && anim.kind === "feed" && anim.t < 1.6;
+  if (moody) {
+    ctx.beginPath(); ctx.moveTo(-8, -4); ctx.quadraticCurveTo(0, -11, 8, -4); ctx.stroke();
+  } else if (munch) {
+    const o = 2 + Math.abs(Math.sin(anim.t * 14)) * 4;
+    ctx.fillStyle = "#b85f6f";
+    ctx.beginPath(); ctx.ellipse(0, -7, 5, o, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(0, -10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8, -10); ctx.quadraticCurveTo(-4, -4, 0, -10); ctx.quadraticCurveTo(4, -4, 8, -10); ctx.stroke();
+  }
+  // усики
+  ctx.strokeStyle = "rgba(150,110,125,.6)"; ctx.lineWidth = 1.2;
+  [-1, 1].forEach(function (s) {
+    ctx.beginPath(); ctx.moveTo(s * 44, -20); ctx.lineTo(s * 72, -26); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s * 44, -14); ctx.lineTo(s * 72, -12); ctx.stroke();
+  });
+  // аксессуары
+  if (outfit === 1) { // бантик
+    ctx.fillStyle = "#ee7faa";
+    ctx.beginPath(); ctx.moveTo(34, -78); ctx.lineTo(16, -90); ctx.lineTo(18, -66); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(34, -78); ctx.lineTo(54, -92); ctx.lineTo(52, -66); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#d85f90"; ctx.beginPath(); ctx.arc(34, -78, 5, 0, Math.PI * 2); ctx.fill();
+  } else if (outfit === 2) { // корона
+    ctx.fillStyle = "#f2c35b";
+    ctx.beginPath(); ctx.moveTo(-26, -80); ctx.lineTo(-30, -108); ctx.lineTo(-14, -94); ctx.lineTo(0, -116); ctx.lineTo(14, -94); ctx.lineTo(30, -108); ctx.lineTo(26, -80); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#c9962f"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = "#ee7faa"; ctx.beginPath(); ctx.arc(0, -90, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#8fd3c4"; ctx.beginPath(); ctx.arc(-17, -87, 2.4, 0, Math.PI * 2); ctx.arc(17, -87, 2.4, 0, Math.PI * 2); ctx.fill();
+  } else if (outfit === 3) { // шарфик
+    ctx.fillStyle = "#e7a55a";
+    ctx.beginPath(); ctx.ellipse(0, 22, 44, 12, 0, 0, Math.PI); ctx.fill();
+    rr(ctx, -44, 14, 88, 14, 7); ctx.fill();
+    ctx.fillStyle = "#f3c27a";
+    rr(ctx, 18, 22, 14, 34, 5); ctx.fill();
+    ctx.strokeStyle = "#c98a3e"; ctx.lineWidth = 1;
+    [28, 36, 44, 52].forEach(function (yy) { ctx.beginPath(); ctx.moveTo(19, yy); ctx.lineTo(31, yy); ctx.stroke(); });
+  } else if (outfit === 4) { // очки
+    ctx.strokeStyle = "#b85f86"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(-22, eyeY, 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(22, eyeY, 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8, eyeY - 2); ctx.quadraticCurveTo(0, eyeY - 7, 8, eyeY - 2); ctx.stroke();
+    ctx.fillStyle = "rgba(255,220,235,.28)";
+    ctx.beginPath(); ctx.arc(-22, eyeY, 13, 0, Math.PI * 2); ctx.arc(22, eyeY, 13, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawMeter(ctx, x, y, w, label, val, color, marker) {
+  ctx.fillStyle = "#7b5a6a"; ctx.font = "600 11px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(label, x, y - 4);
+  ctx.textAlign = "right"; ctx.fillText(Math.round(val) + "%", x + w, y - 4);
+  ctx.fillStyle = "#f6e3ec"; rr(ctx, x, y, w, 9, 4.5); ctx.fill();
+  ctx.fillStyle = color; rr(ctx, x, y, Math.max(4, w * val / 100), 9, 4.5); ctx.fill();
+  if (marker) {
+    const mx = x + w * 0.4;
+    ctx.strokeStyle = "#b85f86"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mx, y - 3); ctx.lineTo(mx, y + 12); ctx.stroke();
+    ctx.fillStyle = "#b85f86"; ctx.font = "600 9px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("40%", mx, y + 22);
+  }
+}
+function drawTamagotchi(ctx) {
+  const t = shared.time;
+  const mood = petMood();
+  const joy = petJoy();
+  // фон на всю ширину поля
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#fde6f1"); bg.addColorStop(0.55, "#fbeff6"); bg.addColorStop(1, "#f3e6fa");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const ox = (W - 360) / 2;
+  if (ox > 0) {
+    // боковые облака, чтобы широкая сцена не пустовала
+    cloudShape(ctx, ox * 0.5, 200, 1.0, "#ffffff", 0.75);
+    cloudShape(ctx, W - ox * 0.5, 250, 1.1, "#fff4fa", 0.8);
+    cloudShape(ctx, ox * 0.45, 420, 0.8, "#ffffff", 0.6);
+    cloudShape(ctx, W - ox * 0.45, 120, 0.7, "#ffffff", 0.6);
+    drawStar(ctx, ox * 0.55, 90, 5, "rgba(242,195,91,.9)");
+    drawStar(ctx, W - ox * 0.5, 380, 5, "rgba(221,137,171,.8)");
+  }
+  ctx.save();
+  ctx.translate(ox, 0);
+  cloudShape(ctx, 50, 70, 0.8, "#ffffff", 0.7);
+  cloudShape(ctx, 310, 110, 0.7, "#ffffff", 0.6);
+  cloudShape(ctx, 300, 40, 0.5, "#fff4fa", 0.8);
+  // подушка-облако
+  const bob = Math.sin(t * 1.4) * 2;
+  cloudShape(ctx, 180, 318 + bob, 2.3, "#ffffff", 0.95);
+  ctx.fillStyle = "rgba(244,190,214,.55)";
+  ctx.beginPath(); ctx.ellipse(180, 330 + bob, 92, 14, 0, 0, Math.PI * 2); ctx.fill();
+  drawKaprizik(ctx, 180, 236 + bob, t, mood, pet.outfit, pet.anim);
+
+  // эффекты ухода
+  const a = pet.anim;
+  if (a) {
+    if (a.kind === "bath") {
+      for (let i = 0; i < 14; i++) {
+        const ph = (a.t * 0.6 + i / 14) % 1;
+        const bx = 180 + Math.sin(i * 2.3 + a.t) * (60 + i * 3);
+        const by = 320 - ph * 230;
+        const r = 5 + (i % 4) * 3;
+        ctx.strokeStyle = "rgba(255,255,255," + (0.9 * (1 - ph * 0.5)) + ")"; ctx.lineWidth = 1.6;
+        ctx.fillStyle = "rgba(210,235,255," + (0.35 * (1 - ph * 0.4)) + ")";
+        ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(bx - r * 0.3, by - r * 0.3, r * 0.25, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = 0; i < 5; i++) {
+        const k = (a.t * 1.3 + i / 5) % 1;
+        drawStar(ctx, 110 + i * 36, 150 + Math.sin(i * 2 + a.t * 3) * 20, 4 + 4 * Math.sin(k * Math.PI), "#ffffff");
+      }
+    } else if (a.kind === "feed") {
+      for (let i = 0; i < 6; i++) {
+        const ph = (a.t * 0.55 + i / 6) % 1;
+        drawHeart(ctx, 130 + i * 20 + Math.sin(a.t * 3 + i) * 6, 250 - ph * 170, 1 + ph * 0.6, "rgba(232,110,155," + (1 - ph) + ")");
+      }
+      // вкусняшка
+      if (a.t < 1.2) {
+        ctx.fillStyle = "#e7a55a";
+        ctx.beginPath(); ctx.arc(180, 300 - a.t * 40, 9, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (a.kind === "brush") {
+      for (let i = 0; i < 9; i++) {
+        const k = (a.t * 1.1 + i / 9) % 1;
+        const sx = 105 + i * 19, sy = 150 + Math.sin(i * 1.7) * 40 + Math.sin(t * 4 + i) * 4;
+        drawStar(ctx, sx, sy, 3 + 5 * Math.sin(k * Math.PI), i % 2 ? "#f2c35b" : "#ffe7a3");
+      }
+      // расчёска
+      const cxp = 120 + ((a.t * 60) % 120);
+      ctx.save(); ctx.translate(cxp, 150); ctx.rotate(-0.4);
+      ctx.fillStyle = "#e7a55a"; rr(ctx, -16, -5, 32, 8, 3); ctx.fill();
+      for (let i = 0; i < 6; i++) ctx.fillRect(-14 + i * 5, 3, 2, 8);
+      ctx.restore();
+    } else if (a.kind === "outfit") {
+      for (let i = 0; i < 8; i++) {
+        const k = (a.t * 1.2 + i / 8) % 1;
+        const ang = i / 8 * Math.PI * 2;
+        drawStar(ctx, 180 + Math.cos(ang) * (60 + k * 30), 200 + Math.sin(ang) * (60 + k * 30), 3 + 4 * (1 - k), "#f6d38f");
+      }
+    }
+  }
+  // счастливые искорки
+  if (mood === "happy" && !a) {
+    for (let i = 0; i < 4; i++) {
+      const k = (t * 0.5 + i / 4) % 1;
+      drawStar(ctx, 100 + i * 55, 130 + Math.sin(t * 2 + i) * 8, 2 + 3 * Math.sin(k * Math.PI), "rgba(242,195,91,.9)");
+    }
+  }
+  // капризная тучка
+  if (mood === "moody") {
+    const cy0 = 92 + Math.sin(t * 2) * 2;
+    ctx.fillStyle = "#b9b3c9";
+    ctx.beginPath(); ctx.arc(160, cy0, 14, 0, Math.PI * 2); ctx.arc(180, cy0 - 8, 18, 0, Math.PI * 2); ctx.arc(202, cy0, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(160, cy0, 42, 12);
+    ctx.strokeStyle = "#7f9fd6"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      const dy = ((t * 40 + i * 12) % 26);
+      ctx.beginPath(); ctx.moveTo(164 + i * 17, cy0 + 16 + dy); ctx.lineTo(162 + i * 17, cy0 + 22 + dy); ctx.stroke();
+    }
+    ctx.fillStyle = "#b85f86"; ctx.font = "700 13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Капризничает!", 180, 62);
+  } else {
+    ctx.fillStyle = "#8e3f63"; ctx.font = "700 15px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(mood === "happy" ? "Капризик счастлив!" : "Капризик спокоен", 180, 40);
+  }
+  // сообщение
+  if (pet.msgT > 0 && pet.msg) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, pet.msgT * 2);
+    ctx.font = "600 11.5px sans-serif";
+    const tw = Math.min(330, ctx.measureText(pet.msg).width + 22);
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    rr(ctx, 180 - tw / 2, 346, tw, 22, 11); ctx.fill();
+    ctx.fillStyle = "#8e3f63"; ctx.textAlign = "center";
+    ctx.fillText(pet.msg, 180, 361, 320);
+    ctx.restore();
+  }
+
+  // индикаторы
+  ctx.fillStyle = "rgba(255,255,255,.82)";
+  rr(ctx, 14, 380, 332, 168, 16); ctx.fill();
+  const joyColor = joy >= 70 ? "#e7a55a" : joy >= 40 ? "#dd89ab" : "#b0708f";
+  ctx.fillStyle = "#6d3a55"; ctx.font = "700 13px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("Радость", 28, 402);
+  ctx.textAlign = "right"; ctx.fillText(Math.round(joy) + "%", 332, 402);
+  ctx.fillStyle = "#f6e3ec"; rr(ctx, 28, 408, 304, 13, 6.5); ctx.fill();
+  const jg = ctx.createLinearGradient(28, 0, 332, 0);
+  jg.addColorStop(0, "#f2b6cf"); jg.addColorStop(1, joyColor);
+  ctx.fillStyle = jg; rr(ctx, 28, 408, Math.max(6, 304 * joy / 100), 13, 6.5); ctx.fill();
+  const mx = 28 + 304 * 0.4;
+  ctx.strokeStyle = "#8e3f63"; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(mx, 404); ctx.lineTo(mx, 425); ctx.stroke();
+  ctx.fillStyle = "#8e3f63"; ctx.font = "600 9px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("40% — ниже Капризик капризничает", mx + 30, 435);
+
+  drawMeter(ctx, 28, 456, 92, "Чистота", pet.clean, "#9fd0ea");
+  drawMeter(ctx, 134, 456, 92, "Сытость", pet.food, "#f2c35b");
+  drawMeter(ctx, 240, 456, 92, "Уход", pet.care, "#c3a8ea");
+
+  // статус скидки
+  const st = discountStatus();
+  let badge = "", bcol = "#fdf0f6", bink = "#8e3f63", sub = "";
+  if (st.state === "none") {
+    badge = "Скидка ещё не открыта";
+    sub = "Набери 300 капризиков в играх, чтобы открыть первый QR-код";
+  } else if (st.state === "active") {
+    badge = "Скидка активна · Капризик доволен"; bcol = "#e8f6ec"; bink = "#2f7d4f";
+    sub = st.reward.text + " · действует ещё " + st.days + " дн.";
+  } else if (st.state === "moody") {
+    badge = "Приостановлена — Капризик закапризничал!"; bcol = "#fbe9ee"; bink = "#a23b62";
+    sub = st.joyOk ? "Капризик доволен — сыграй в мини-игру, чтобы вернуть скидку" : "Порадуй Капризика и сыграй в мини-игры";
+  } else {
+    badge = "Срок скидки истёк"; bcol = "#fff4e6"; bink = "#9a6420";
+    sub = "Поухаживай за Капризиком, чтобы продлить скидку";
+  }
+  ctx.fillStyle = bcol; rr(ctx, 28, 480, 304, 26, 13); ctx.fill();
+  ctx.fillStyle = bink; ctx.font = "700 12px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(badge, 180, 497, 296);
+  ctx.fillStyle = "#7b5a6a"; ctx.font = "500 10.5px sans-serif";
+  ctx.fillText(sub, 180, 522, 320);
+  ctx.fillStyle = "#a08a98"; ctx.font = "500 10px sans-serif";
+  ctx.fillText("Образ: " + TAMA_OUTFITS[pet.outfit], 180, 538);
+
+  ctx.restore();
+  if (pet.qrOpen && st.state === "active") drawQrPanel(ctx, st);
+}
+function drawQrPanel(ctx, st) {
+  ctx.save();
+  ctx.fillStyle = "rgba(90,50,70,.45)"; ctx.fillRect(0, 0, W, H);
+  ctx.translate((W - 360) / 2, 0);
+  ctx.fillStyle = "#ffffff"; rr(ctx, 30, 60, 300, 440, 22); ctx.fill();
+  ctx.fillStyle = "#8e3f63"; ctx.font = "700 18px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("QR-код скидки", 180, 96);
+  ctx.fillStyle = "#6d3a55"; ctx.font = "600 14px sans-serif";
+  ctx.fillText(st.reward.text, 180, 120, 270);
+  drawQr(ctx, st.reward.code, 80, 136, 200, "#3d2a36");
+  ctx.fillStyle = "#9a6420"; ctx.font = "700 16px ui-monospace, Menlo, Consolas, monospace";
+  ctx.fillText(st.reward.code, 180, 366);
+  ctx.fillStyle = "#2f7d4f"; ctx.font = "600 13px sans-serif";
+  ctx.fillText("Действует ещё " + st.days + " дн.", 180, 390);
+  ctx.fillStyle = "#7b7e88"; ctx.font = "500 11px sans-serif";
+  ctx.fillText("(демо-код для презентации)", 180, 410);
+  ctx.fillStyle = "#7b5a6a"; ctx.font = "500 12px sans-serif";
+  ctx.fillText("Покажите QR-код на кассе", 180, 440);
+  ctx.fillStyle = "#f6e3ec"; rr(ctx, 120, 456, 120, 30, 15); ctx.fill();
+  ctx.fillStyle = "#8e3f63"; ctx.font = "700 13px sans-serif";
+  ctx.fillText("Закрыть", 180, 476);
+  ctx.restore();
+}
+function petUpdate(dt) {
+  if (pet.anim) { pet.anim.t += dt; if (pet.anim.t > 2.4) pet.anim = null; }
+  if (pet.msgT > 0) pet.msgT -= dt;
+  pet.decayAcc = (pet.decayAcc || 0) + dt;
+  if (pet.decayAcc > 20) {
+    // реальное время: ~30% радости за сутки
+    petDecay(pet.decayAcc / 86400 * 30); // ~30% радости за сутки
+    pet.decayAcc = 0;
+    petSave();
+  }
+  if (screen === "game" && mode === "tama") petSyncUi();
+}
+
+/* ---------- интерфейс ---------- */
+const el = function (id) { return document.getElementById(id); };
+function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+function renderBank() {
+  el("bankVal").textContent = fmt(shared.bank);
+  const max = REWARDS[REWARDS.length - 1].at;
+  el("bankFill").style.width = Math.min(100, shared.bank / max * 100) + "%";
+  const next = REWARDS.filter(function (r) { return shared.bank < r.at; })[0];
+  el("bankNext").textContent = next
+    ? "До награды «" + next.text + "» — ещё " + fmt(next.at - shared.bank)
+    : "Все награды открыты! Дальше капризики копятся в бонусы.";
+  const promo = el("promo");
+  if (shared.lastPromo) {
+    promo.style.display = "block";
+    promo.innerHTML = "Награда открыта: <b>" + shared.lastPromo.text + "</b><br>Демо-промокод: <b>" + shared.lastPromo.code + "</b> (пример, не действует)";
+  }
+  const ul = el("rewardList");
+  ul.innerHTML = "";
+  REWARDS.forEach(function (r) {
+    const li = document.createElement("li");
+    if (shared.bank >= r.at) li.className = "got";
+    li.innerHTML = "<span>" + fmt(r.at) + "</span><span>" + r.text + (shared.bank >= r.at ? " ✓" : "") + "</span>";
+    ul.appendChild(li);
+  });
+}
+function buildTicks() {
+  const track = el("track");
+  const max = REWARDS[REWARDS.length - 1].at;
+  REWARDS.forEach(function (r) {
+    const t = document.createElement("div");
+    t.className = "tick"; t.style.left = (r.at / max * 100) + "%";
+    track.appendChild(t);
+    const l = document.createElement("div");
+    l.className = "tl"; l.style.left = (r.at / max * 100) + "%"; l.textContent = fmt(r.at);
+    if (r.at === max) { l.style.transform = "translateX(-100%)"; }
+    track.appendChild(l);
+  });
+}
+const GAME_NAMES = { bubbles: "Облачные пузырьки", pinball: "Небесный пинбол", ski: "Лыжный спуск", tama: "Тамагочи Капризик" };
+function setMode(m) {
+  mode = m;
+  el("gameName").textContent = GAME_NAMES[m] || "";
+  el("hint").textContent = m === "bubbles"
+    ? "Телефон: ведите пальцем по полю и отпустите, чтобы выстрелить. Компьютер: мышь — прицел, клик — выстрел; ← → и пробел тоже работают."
+    : m === "pinball"
+    ? "Телефон: ведите пальцем в любом месте поля — платформа едет, касание запускает жемчужину. Компьютер: мышь или ← →, пробел — запуск."
+    : m === "tama"
+    ? "Заходите ухаживать за Капризиком: пока его радость не ниже 40%, скидка действует и продлевается на 7 дней."
+    : "Телефон: ведите пальцем влево-вправо по полю — флакон рулит. Компьютер: мышь или ← → (A/D).";
+}
+function show(id, on) { el(id).classList.toggle("hidden", !on); }
+function showScreen(s) {
+  screen = s;
+  show("splashScreen", s === "splash");
+  show("brandBar", s !== "splash");
+  show("bankBox", s !== "splash");
+  show("menuScreen", s === "menu");
+  show("gameTop", s === "game");
+  show("stage", s === "game");
+  show("statBar", s === "game" && mode !== "tama");
+  show("hint", s === "game");
+  el("tamaPanel").classList.toggle("show", s === "game" && mode === "tama");
+  el("restartBtn").style.visibility = (s === "game" && mode === "tama") ? "hidden" : "visible";
+  if (s === "menu") updateTamaBadge();
+  show("rewardsBox", s === "menu");
+  document.body.classList.toggle("inGame", s === "game");
+  document.body.classList.toggle("onSplash", s === "splash");
+  if (s === "game") resize();
+  if (s !== "game") el("skiEnd").classList.remove("show");
+  window.scrollTo(0, 0);
+  syncSide();
+  reportHeight();
+}
+function startGame(m) {
+  setMode(m);
+  showScreen("game");
+}
+el("playBtn").addEventListener("click", function () { showScreen("menu"); });
+el("logoBtn").addEventListener("click", function () { showScreen("splash"); });
+el("backBtn").addEventListener("click", function () { showScreen("menu"); });
+el("cardBubbles").addEventListener("click", function () { startGame("bubbles"); });
+el("cardPinball").addEventListener("click", function () { startGame("pinball"); });
+el("cardSki").addEventListener("click", function () { startGame("ski"); });
+el("cardTama").addEventListener("click", function () { startGame("tama"); pet.qrOpen = false; petSyncUi(); });
+el("tamaBath").addEventListener("click", function () { petCare("bath"); });
+el("tamaFeed").addEventListener("click", function () { petCare("feed"); });
+el("tamaBrush").addEventListener("click", function () { petCare("brush"); });
+el("tamaOutfit").addEventListener("click", function () { petCare("outfit"); });
+el("tamaDay").addEventListener("click", function () { petDemoDay(); });
+el("tamaMenu").addEventListener("click", function () { pet.qrOpen = false; showScreen("menu"); });
+el("tamaQr").addEventListener("click", function () {
+  const st = discountStatus();
+  if (st.state === "active") { pet.qrOpen = !pet.qrOpen; }
+  else if (st.state === "none") petSay("Набери 300 капризиков в играх, чтобы открыть первый QR-код");
+  else petSay("Порадуй Капризика уходом или сыграй в мини-игры");
+  petSyncUi();
+});
+function updateTamaBadge() {
+  const b = el("tamaBadge");
+  if (!b) return;
+  const j = petJoy();
+  b.textContent = j < 40 ? "Капризничает!" : "Радость " + Math.round(j) + "%";
+  b.classList.toggle("bad", j < 40);
+}
+let tamaUiKey = "";
+function petSyncUi() {
+  const st = discountStatus();
+  const key = st.state + "|" + Math.round(petJoy()) + "|" + pet.qrOpen;
+  if (key === tamaUiKey) return;
+  tamaUiKey = key;
+  const q = el("tamaQr");
+  q.disabled = st.state !== "active";
+  q.textContent = pet.qrOpen ? "Скрыть QR-код" : st.state === "active" ? "Показать QR-код скидки" : st.state === "none" ? "🔒 QR-код откроется с 300 капризиков" : "🔒 QR-код скидки недоступен";
+  const n = el("tamaNote");
+  n.textContent = st.state === "moody"
+    ? "Порадуй Капризика уходом или сыграй в мини-игры, чтобы снова активировать скидку и QR-код"
+    : st.state === "none"
+    ? "Набери 300 капризиков в играх, чтобы открыть первый QR-код. За уход Капризик дарит немного капризиков."
+    : st.state === "expired" ? "Срок скидки истёк — поухаживай за Капризиком, чтобы продлить её." : "";
+  updateTamaBadge();
+}
+petLoad();
+el("restartBtn").addEventListener("click", function () {
+  if (mode === "bubbles") { bubbles.reset(1); bubbles.state = "play"; }
+  else if (mode === "pinball") { pinball.reset(1); pinball.state = "ready"; }
+  else { ski.reset(); ski.state = "play"; }
+});
+el("skiAgain").addEventListener("click", function () { ski.reset(); ski.state = "play"; });
+el("skiMenu").addEventListener("click", function () { ski.reset(); showScreen("menu"); });
+
+/* ---------- заставка: место под будущую картинку ---------- */
+function drawHeroPlaceholder() {
+  const hc = el("heroCanvas");
+  const box = el("heroBox");
+  if (spriteReady("splash_hero")) {
+    const img = document.createElement("img");
+    img.src = spriteImages.splash_hero.src;
+    img.alt = "";
+    box.insertBefore(img, el("heroCap"));
+    hc.style.display = "none";
+    el("heroCap").style.display = "none";
+    return;
+  }
+  const g = hc.getContext("2d");
+  const w = 400, h = 230;
+  const sky = g.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#ffeaf3"); sky.addColorStop(0.6, "#f6d9ee"); sky.addColorStop(1, "#eadcf8");
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  cloudShape(g, 70, 170, 1.6, "#ffffff", 0.85);
+  cloudShape(g, 330, 150, 1.5, "#ffffff", 0.8);
+  cloudShape(g, 200, 205, 2.0, "#fbe3ef", 0.9);
+  cloudShape(g, 210, 120, 1.1, "#ffffff", 0.55);
+  // силуэт девушки (заглушка)
+  g.save();
+  g.globalAlpha = 0.55;
+  g.fillStyle = "#d98fb0";
+  g.beginPath(); g.arc(200, 78, 17, 0, Math.PI * 2); g.fill();
+  g.beginPath();
+  g.moveTo(184, 98); g.quadraticCurveTo(200, 90, 216, 98);
+  g.lineTo(232, 170); g.quadraticCurveTo(200, 182, 168, 170); g.closePath(); g.fill();
+  g.fillStyle = "#c97a9d";
+  g.beginPath(); g.ellipse(200, 66, 19, 12, 0, Math.PI, 0); g.fill();
+  g.restore();
+  // флаконы вокруг
+  drawItem(g, "irle_spray", 118, 120, 58);
+  drawItem(g, "peregi_diffuser", 284, 126, 56);
+  drawItem(g, "bouticle_box", 300, 70, 40);
+  drawItem(g, "icon_serum", 100, 62, 42);
+  drawStar(g, 150, 40, 6, "#e7a55a");
+  drawStar(g, 262, 36, 5, "#ffffff");
+  drawStar(g, 330, 100, 4, "#e7a55a");
+}
+
+/* ---------- миниатюры карточек меню ---------- */
+function drawThumbs() {
+  const list = document.querySelectorAll("canvas[data-thumb]");
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    const g = c.getContext("2d");
+    const kind = c.getAttribute("data-thumb");
+    const w = 300, h = 170;
+    if (kind === "ski") {
+      const sky = g.createLinearGradient(0, 0, 0, 70);
+      sky.addColorStop(0, "#f9d3e6"); sky.addColorStop(1, "#fbe9d8");
+      g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#ead0ea";
+      g.beginPath(); g.moveTo(20, 66); g.lineTo(90, 22); g.lineTo(160, 66); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(140, 66); g.lineTo(220, 14); g.lineTo(300, 66); g.closePath(); g.fill();
+      g.fillStyle = "#fdf3f8"; g.fillRect(0, 64, w, h - 64);
+      g.fillStyle = "rgba(255,255,255,.7)";
+      g.beginPath(); g.moveTo(120, 66); g.lineTo(180, 66); g.lineTo(270, h); g.lineTo(30, h); g.closePath(); g.fill();
+      drawPine(g, 40, 130, 0.8); drawPine(g, 262, 124, 0.75);
+      drawRamp(g, 215, 118, 0.55, 0.3);
+      drawCoin(g, 96, 100, 0.8, 0.2);
+      drawSkiBottle(g, 150, 150, 0.95, 0.3, false, 0.3, false);
+    } else if (kind === "tama") {
+      const sky = g.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#fde6f1"); sky.addColorStop(1, "#f3e6fa");
+      g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      cloudShape(g, 150, 140, 1.6, "#ffffff", 0.95);
+      g.save(); g.translate(150, 150); g.scale(0.78, 0.78); g.translate(-180, -300);
+      drawKaprizik(g, 180, 236, 0.5, petMood(), pet.outfit, null);
+      g.restore();
+      drawHeart(g, 232, 50, 1.3, "#e86e9b");
+      drawStar(g, 70, 46, 7, "#f2c35b");
+    } else {
+      const sky = g.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#fce4ef"); sky.addColorStop(1, "#e7d4f5");
+      g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      cloudShape(g, 60, 130, 1.0, "#ffffff", 0.7);
+      cloudShape(g, 240, 140, 1.1, "#f8d7e8", 0.7);
+      if (kind === "bubbles") {
+        const ids = ["irle_spray", "icon_serum", "ollin_mask", "peregi_diffuser", "bouticle_box", "irle_spray", "ollin_mask"];
+        const pos = [[60, 40], [105, 40], [150, 40], [195, 40], [240, 40], [82, 79], [172, 79]];
+        pos.forEach(function (p, k) { drawBubble(g, p[0], p[1], 22, ids[k], 0); });
+        drawBubble(g, 128, 140, 20, "icon_serum", 0);
+      } else if (kind === "pinball") {
+        ["irle_spray", "bouticle_box", "ollin_mask", "peregi_diffuser"].forEach(function (id, k) {
+          const x = 60 + k * 60;
+          g.strokeStyle = "#e7a55a"; g.lineWidth = 1.5;
+          g.beginPath(); g.moveTo(x, 8); g.lineTo(x, 20); g.stroke();
+          drawItem(g, id, x, 44, 44);
+        });
+        cloudShape(g, 150, 100, 0.7, "#ffffff", 0.95);
+        g.fillStyle = "#ffffff"; g.beginPath(); g.arc(120, 118, 8, 0, Math.PI * 2); g.fill();
+        const pg = g.createLinearGradient(0, 140, 0, 152);
+        pg.addColorStop(0, "#ffffff"); pg.addColorStop(1, "#dd89ab");
+        g.fillStyle = pg; rr(g, 100, 142, 90, 11, 6); g.fill();
+      } else {
+        g.fillStyle = "rgba(255,255,255,.75)";
+        g.beginPath(); g.arc(150, 80, 40, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#b9a3c9";
+        rr(g, 136, 76, 28, 24, 5); g.fill();
+        g.strokeStyle = "#b9a3c9"; g.lineWidth = 4;
+        g.beginPath(); g.arc(150, 76, 9, Math.PI, 0); g.stroke();
+        drawStar(g, 150, 88, 6, "#ffffff");
+      }
+    }
+  }
+}
+
+let last = performance.now();
+let statTick = 0;
+function frame(now) {
+  let dt = (now - last) / 1000;
+  last = now;
+  if (dt > 0.05) dt = 0.05;
+  updateShared(dt);
+  if (screen === "game") {
+    if (mode === "bubbles") bubbles.update(dt);
+    else if (mode === "pinball") pinball.update(dt);
+    else if (mode === "ski") ski.update(dt);
+  }
+  petUpdate(dt);
+  if (screen === "game") {
+
+    const dpr = canvas.width / W;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (mode === "tama") {
+      drawTamagotchi(ctx);
+    } else if (mode === "ski") {
+      ski.draw(ctx);
+      drawSparks(ctx);
+      drawToasts(ctx);
+    } else {
+      drawSky(ctx, shared.time);
+      drawGifts(ctx);
+      drawForegroundClouds(ctx, shared.time);
+      if (mode === "bubbles") bubbles.draw(ctx); else pinball.draw(ctx);
+      drawSparks(ctx);
+      drawToasts(ctx);
+    }
+  }
+
+  statTick += dt;
+  if (statTick > 0.2) {
+    statTick = 0;
+    if (mode === "bubbles") el("roundStat").innerHTML = "Волна <b>" + bubbles.wave + "</b> · очки <b>" + fmt(bubbles.score) + "</b>";
+    else if (mode === "pinball") el("roundStat").innerHTML = "Волна <b>" + pinball.wave + "</b> · очки <b>" + fmt(pinball.score) + "</b> · жемчужины <b>" + pinball.pearls + "</b>";
+    else el("roundStat").innerHTML = "Дистанция <b>" + Math.floor(ski.dist) + " м</b> · очки <b>" + fmt(ski.score) + "</b>";
+    el("skiEnd").classList.toggle("show", screen === "game" && mode === "ski" && ski.state === "over");
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- боковая панель ПК и перенос копилки ---------- */
+const bankHome = el("bankBox").parentNode, bankNext = el("bankBox").nextSibling;
+const rewHome = el("rewardsBox").parentNode, rewNext = el("rewardsBox").nextSibling;
+function syncSide() {
+  const desk = isDesktop();
+  const inGame = screen === "game";
+  const bank = el("bankBox"), rew = el("rewardsBox");
+  if (desk && inGame) {
+    el("sideBankSlot").appendChild(bank);
+    el("sideRewardsSlot").appendChild(rew);
+    bank.classList.remove("hidden");
+    rew.classList.remove("hidden");
+  } else {
+    if (bank.parentNode !== bankHome) bankHome.insertBefore(bank, bankNext);
+    if (rew.parentNode !== rewHome) rewHome.insertBefore(rew, rewNext);
+    bank.classList.toggle("hidden", screen === "splash");
+    rew.classList.toggle("hidden", screen !== "menu");
+  }
+  el("sidePanel").style.display = "";
+  document.querySelectorAll(".sideSwitch button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-go") === mode); });
+  const st = discountStatus();
+  const joy = Math.round(petJoy());
+  const moodTxt = joy < 40 ? "Капризик капризничает" : petMood() === "happy" ? "Капризик счастлив" : "Капризик спокоен";
+  const disc = st.state === "active" ? "скидка активна" : st.state === "moody" ? "скидка приостановлена" : st.state === "expired" ? "срок скидки истёк" : "QR откроется с 300 капризиков";
+  el("sideMood").innerHTML = 'Радость <b class="' + (joy < 40 ? "bad" : "") + '">' + joy + '%</b> · ' + moodTxt + '<br>' + disc;
+  const sq = el("sideQr");
+  sq.disabled = st.state !== "active";
+  sq.textContent = st.state === "active" ? "Показать QR-код скидки" : "🔒 QR-код пока недоступен";
+  el("sideHint").textContent = el("hint").textContent || "";
+  reportHeight();
+}
+document.querySelectorAll(".sideSwitch button").forEach(function (b) {
+  b.addEventListener("click", function () { startGame(b.getAttribute("data-go")); if (mode === "tama") { pet.qrOpen = false; petSyncUi(); } syncSide(); });
+});
+el("sideQr").addEventListener("click", function () {
+  if (discountStatus().state !== "active") return;
+  if (mode !== "tama") startGame("tama");
+  pet.qrOpen = true;
+  petSyncUi();
+});
+el("menuQr").addEventListener("click", function () {
+  startGame("tama");
+  pet.qrOpen = discountStatus().state === "active";
+  petSyncUi();
+  syncSide();
+});
+window.addEventListener("resize", function () { syncSide(); });
+setInterval(function () { if (isDesktop() && screen === "game") syncSide(); }, 700);
+
+buildTicks();
+renderBank();
+setMode("bubbles");
+drawHeroPlaceholder();
+drawThumbs();
+showScreen("splash");
+requestAnimationFrame(frame);
+
+/* для проверки */
+window.__kapriz = { W: function(){return W;}, pet: pet, discountStatus: discountStatus, qrEncode: qrEncode, shared: shared, bubbles: bubbles, pinball: pinball, ski: ski, setMode: setMode, addBank: addBank, showScreen: showScreen, startGame: startGame, screen: function () { return screen; } };
+</script>
+</body>
+</html>
